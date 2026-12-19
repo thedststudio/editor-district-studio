@@ -10,6 +10,8 @@ Editor de vídeo para reels, stories y vídeos de clientes. Es una app web insta
 - Montaje con IA a partir de un briefing, con la clave de cada persona: Gemini (gratis) o Claude (de pago por uso).
 - Marcas de cada cliente (colores, tipografía, logo y reglas de vídeo), importables desde la copia de seguridad del CRM.
 - Exportación MP4 hasta 4K.
+- Pestaña «🔥 Viral»: modo viral en un clic, revisión de viralidad (0-100), ganchos (plantillas y con IA), zoom automático, quitar muletillas y sonidos automáticos.
+- 12 estilos de subtítulos de creador (Hormozi, MrBeast, karaoke, neón, una palabra…) con emojis automáticos y palabras clave en color, y 7 animaciones de texto nuevas más 4 en bucle.
 
 Todo se guarda en el navegador de cada persona. No hay servidor ni base de datos.
 
@@ -20,6 +22,7 @@ El editor es una copia del editor de vídeo del CRM (`copias-hub/index-vNN.html`
 - `tools/extract-from-crm.js` copia el código del editor y lo que necesita a `src/editor.js`.
 - `tools/patch-editor.js` lo adapta para funcionar fuera de claude.ai (modelos, librerías locales y textos).
 - `src/glue.js` sustituye lo que el CRM daba: marcas, IA, descargas y arranque.
+- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas.
 
 Para traer una versión nueva del editor del CRM:
 
