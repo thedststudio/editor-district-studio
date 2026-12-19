@@ -65,13 +65,13 @@ async function aiClaude(c,prompt,imgs){
 sample={
   limits:()=>({images:true}),
   async json(prompt,opt={}){
-    const c=aiCfg();if(!c.prov||!c.key){aiSheet(true);throw{code:"no_key"}}
+    if(!aiReady()){aiNeed();throw{code:"no_key"}}
     const imgs=(opt.images||[]).filter(b=>b instanceof Blob).slice(0,16);
     return c.prov==="claude"?aiClaude(c,prompt,imgs):aiGemini(c,prompt,imgs);
   }
 };
 const aiErrCRM=aiErr;
-aiErr=function(e){return({no_key:"Falta configurar la IA: pon tu clave en «IA» (arriba).",bad_key:"La clave de la IA no es válida. Revísala en «IA».",model:"Ese modelo de IA no está disponible. Revisa el nombre en «IA».",http:"La IA no respondió. Prueba otra vez en un momento."})[e?.code]||aiErrCRM(e)};
+aiErr=function(e){return({no_key:"Esto lo hace la IA y necesita tu clave. Puedes ponerla en «IA» (arriba) o seguir editando a mano.",bad_key:"La clave de la IA no es válida. Revísala en «IA».",model:"Ese modelo de IA no está disponible. Revisa el nombre en «IA».",http:"La IA no respondió. Prueba otra vez en un momento."})[e?.code]||aiErrCRM(e)};
 
 function aiSheet(why){
   const c=aiCfg();
@@ -97,6 +97,24 @@ function aiHelp(){
    :`Sin IA puedes editar todo a mano: cortar, textos, subtítulos por voz, música y exportar.`;
 }
 function aiRead(){return{...aiCfg(),prov:document.getElementById("ai-prov").value,key:document.getElementById("ai-key").value.trim(),gm:document.getElementById("ai-gm").value.trim()||AI_DEF.gm,cm:document.getElementById("ai-cm").value.trim()||AI_DEF.cm}}
+
+/* ---------- IA opcional: sin clave se edita todo a mano; solo se avisa al pulsar un botón de IA ---------- */
+function aiReady(){const c=aiCfg();return!!(c.prov&&c.key)}
+const AI_BTNS=new Set(["plan","ai","use","change","refRun","refScript","refMake","vxHookAI","x2Tr"]);
+function aiNeed(){
+  openSheet(`<div class="top"><div><div class="eyebrow">${esc(i18Str("IA (opcional)"))}</div><h2>${esc(i18Str("Este botón usa la IA"))}</h2></div><button class="btn ghost" data-a="close" aria-label="Cerrar">✕</button></div>
+  <p>${esc(i18Str("Para editar no hace falta ninguna clave. Cortar, recortar, textos, subtítulos, música, stickers, efectos y exportar funcionan sin ella."))}</p>
+  <p class="note">${esc(i18Str("Solo lo que hace la IA por ti (montar el vídeo, proponer enfoques, escribir ganchos, traducir…) necesita una clave de Gemini (gratis) o de Claude. Se pone una sola vez y se guarda en este navegador."))}</p>
+  <div class="row"><button class="btn pri" data-a="aiManual">${esc(i18Str("Seguir editando a mano"))}</button><button class="btn" data-a="ai">${esc(i18Str("Poner mi clave de IA"))}</button></div>`);
+}
+const veActKey=veAct;
+veAct=function(k,el){if(AI_BTNS.has(k)&&!aiReady()){aiNeed();return}return veActKey(k,el)};
+const veRenderAIKey=veRenderAI;
+veRenderAI=function(){veRenderAIKey();const bt=veEl("ve-ai-bt");if(!bt||aiReady())return;
+  const d=document.createElement("p");d.className="note";d.style.cssText="flex-basis:100%;margin:8px 0 0";
+  d.innerHTML=`${esc(i18Str("La IA necesita una clave, pero no es obligatoria."))} <button class="btn sm" data-a="ve" data-k="go" data-n="3">${esc(i18Str("Editar a mano"))}</button> <button class="btn sm ghost" data-a="ai">${esc(i18Str("Poner mi clave de IA"))}</button>`;
+  bt.append(d)};
+for(const [k,v] of Object.entries({"IA (opcional)":"AI (optional)","Este botón usa la IA":"This button uses AI","Para editar no hace falta ninguna clave. Cortar, recortar, textos, subtítulos, música, stickers, efectos y exportar funcionan sin ella.":"You don't need any key to edit. Cutting, trimming, text, subtitles, music, stickers, effects and export all work without it.","Solo lo que hace la IA por ti (montar el vídeo, proponer enfoques, escribir ganchos, traducir…) necesita una clave de Gemini (gratis) o de Claude. Se pone una sola vez y se guarda en este navegador.":"Only what AI does for you (editing the video, suggesting approaches, writing hooks, translating…) needs a Gemini (free) or Claude key. You set it once and it stays in this browser.","Seguir editando a mano":"Keep editing by hand","Poner mi clave de IA":"Add my AI key","La IA necesita una clave, pero no es obligatoria.":"AI needs a key, but it's optional.","Esto lo hace la IA y necesita tu clave. Puedes ponerla en «IA» (arriba) o seguir editando a mano.":"This is done by AI and needs your key. Add it under “IA” (top) or keep editing by hand."}))if(!I18N[k])I18N[k]=[k,v];
 
 /* ---------- marcas (clientes) ---------- */
 const BR_COLS=[["primary","Principal"],["secondary","Secundario"],["accent","Acento"],["dark","Oscuro"],["light","Claro"]];
@@ -174,6 +192,7 @@ document.addEventListener("click",async e=>{
     case "brImport":document.getElementById("br-file")?.click();return;
     case "brExport":downloads.save({filename:"marcas-editor-"+new Date().toISOString().slice(0,10)+".json",data:new Blob([JSON.stringify({app:"editor-district",clients:edBrands()},null,1)],{type:"application/json"})});return;
     case "ai":aiSheet();return;
+    case "aiManual":closeSheet();if(VE.step!==3&&veSrcs().length)veGo(3);return;
     case "aiSave":{const c=aiRead();if(c.prov&&!c.key){toast("Pega la clave o elige «Sin IA».");return}if(edStore(ED_AI,c)){toast("Guardado");closeSheet()}return}
     case "aiTest":{const c=aiRead(),m=document.getElementById("ai-msg");if(!c.prov||!c.key){m.textContent="Elige un servicio y pega la clave.";return}
       m.textContent="Probando…";el.disabled=true;
