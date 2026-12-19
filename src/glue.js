@@ -107,7 +107,8 @@ function brandsSheet(){
   <p class="note">Colores, tipografía y logo de cada cliente. El editor los usa en textos, subtítulos y logo. Se guardan en este navegador.</p>
   <div class="edlist">${L.length?L.map(c=>`<button class="edrow" data-a="brEdit" data-id="${esc(c.id)}"><i style="background:${esc(c.branding?.primary||c.color||"#888")}"></i><b>${esc(c.name)}</b><span class="note">${c.branding?.logo?"con logo":"sin logo"}</span></button>`).join(""):`<p class="muted">Aún no hay marcas.</p>`}</div>
   <div class="row"><button class="btn pri" data-a="brEdit">+ Nueva marca</button><button class="btn" data-a="brImport">Importar del CRM</button><button class="btn ghost" data-a="brExport" ${L.length?"":"disabled"}>Exportar marcas</button></div>
-  <p class="note">«Importar del CRM» lee una copia de seguridad del hub (archivo <code>hub-AAAA-MM-DD.json</code> de la carpeta <code>copias-datos</code>, o la que descargas en Clientes → Copia de seguridad). Los logos del CRM no se pueden leer desde fuera de Claude: súbelos aquí otra vez.</p>
+  ${typeof crmSyncBox==="function"?crmSyncBox():""}
+  <p class="note">«Importar del CRM» lee una copia de seguridad del hub una sola vez (archivo <code>hub-AAAA-MM-DD.json</code> de la carpeta <code>copias-datos</code>). Los logos del CRM no se pueden leer desde fuera de Claude: súbelos aquí otra vez (no se pierden al actualizar).</p>
   <input type="file" id="br-file" accept=".json,application/json" hidden>`,false);
 }
 function brandSheet(id){
@@ -143,16 +144,18 @@ function brLogoFile(f){
     const el=document.getElementById("br-"+BRD.k+"-img");if(el){el.src=d;el.style.display=""}};
   im.onerror=()=>{URL.revokeObjectURL(u);toast("No se pudo leer esa imagen.")};im.src=u;
 }
-async function brImport(f){
-  let d;try{d=JSON.parse(await f.text())}catch(e){toast("Ese archivo no es una copia del CRM.");return}
+async function brImport(f,quiet){
+  let d;try{d=JSON.parse(await f.text())}catch(e){if(!quiet)toast("Ese archivo no es una copia del CRM.");return false}
   let C=d?.data?.clients||d?.clients;if(C&&!Array.isArray(C))C=Object.entries(C).map(([id,x])=>({id,...x}));
-  if(!Array.isArray(C)||!C.length){toast("No hay clientes en ese archivo.");return}
+  if(!Array.isArray(C)||!C.length){if(!quiet)toast("No hay clientes en ese archivo.");return false}
   const L=edBrands();let n=0,u=0;
   for(const x of C){if(!x?.name||x.ex)continue;
     const B={...(x.branding||{})};for(const k of ["logo","logoDark"])if(!/^data:image\//.test(B[k]||""))B[k]=(L.find(y=>y.id===x.id)?.branding||{})[k]||"";
     const c={id:x.id||edId(),name:x.name,color:x.color||B.primary||"",branding:B,lang:x.lang||"Español",tone:x.tone||"",sector:x.sector||"",audience:x.audience||"",pillars:x.pillars||"",market:x.market||"",networks:x.networks||[],edit:x.edit||{}};
     const i=L.findIndex(y=>y.id===c.id);if(i>=0){L[i]={...L[i],...c};u++}else{L.push(c);n++}}
-  if(edSetBrands(L)){toast(`${n} marcas nuevas, ${u} actualizadas.`);veRenderAll?.();brandsSheet()}
+  if(!edSetBrands(L))return false;
+  if(quiet){veRenderAll?.();if(document.querySelector("#layer .edlist"))brandsSheet()}else{toast(`${n} marcas nuevas, ${u} actualizadas.`);veRenderAll?.();brandsSheet()}
+  return {n,u};
 }
 
 /* ---------- eventos de la app ---------- */
