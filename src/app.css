@@ -28,3 +28,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body)}
 .x2-it{position:relative;padding:0;border:0;border-radius:8px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:9/12}
 .x2-it img{width:100%;height:100%;object-fit:cover;display:block}.x2-it span{position:absolute;left:0;right:0;bottom:0;font-size:10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:10px 4px 3px;text-align:left}
 .x2-it:hover{outline:2px solid currentColor}.x2-anim img{width:36px;height:36px}
+/* conexión con el CRM */
+.crmbox{background:var(--sunk);border-radius:12px;padding:12px 14px;margin:12px 0;display:grid;gap:6px}
+.crmbox .note{margin:0}
+.crmbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#352E2E;color:#F2F0EE;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
