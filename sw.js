@@ -1,10 +1,10 @@
 /* Guarda la app para abrirla rápido y sin conexión. Los vídeos nunca pasan por aquí. */
-const V="editor-v2";
+const V="editor-v3";
 const APP=["./","index.html","src/style.css","src/app.css","src/editor.js","src/viral.js","src/glue.js","manifest.webmanifest","icons/mark.svg","icons/icono-app-192.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).then(()=>self.skipWaiting()))});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(APP.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* la app: primero la red (para tener siempre la última versión) y, sin conexión, la copia guardada */
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match("index.html"))));
+  e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match("index.html"))));
 });

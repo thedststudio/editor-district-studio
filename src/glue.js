@@ -196,5 +196,5 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelec
   const sel=document.getElementById("langSel");if(sel){sel.innerHTML=LANGS.map(([k,s,n])=>`<option value="${k}" ${k===LANG?"selected":""}>${s}</option>`).join("")}
   i18Apply();
   veShow(true);
-  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator&&location.protocol==="https:"){let r=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!r){r=1;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>g.update()).catch(()=>{})}
 })();
