@@ -1,0 +1,17 @@
+{
+  "name": "Editor · The District Studio",
+  "short_name": "Editor TDS",
+  "description": "Editor de vídeo de The District Studio",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#352E2E",
+  "theme_color": "#352E2E",
+  "icons": [
+    {"src": "icons/icono-app-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icono-app-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icono-app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Editor · The District Studio</title>
+<meta name="description" content="Editor de vídeo de The District Studio para reels, stories y vídeos de clientes.">
+<meta name="theme-color" content="#352E2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Editor TDS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icono-app-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icono-app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;700;800&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/app.css">
+</head><body>
+<header class="edtop">
+  <div class="edbrand"><img src="icons/mark.svg" alt="" width="26" height="26"><div><b>Editor</b><small>The District Studio</small></div></div>
+  <div class="edact">
+    <button class="btn ghost" data-a="brands">Marcas</button>
+    <button class="btn ghost" data-a="ai">IA</button>
+    <select id="langSel" class="filter" data-noi18n aria-label="Idioma / Language"></select>
+  </div>
+</header>
+<main class="gut" id="main" hidden></main>
+<div id="layer"></div>
+<script src="src/editor.js"></script>
+<script src="src/glue.js"></script>
+</body></html>
