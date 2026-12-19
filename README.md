@@ -22,7 +22,8 @@ El editor es una copia del editor de vídeo del CRM (`copias-hub/index-vNN.html`
 - `tools/extract-from-crm.js` copia el código del editor y lo que necesita a `src/editor.js`.
 - `tools/patch-editor.js` lo adapta para funcionar fuera de claude.ai (modelos, librerías locales y textos).
 - `src/glue.js` sustituye lo que el CRM daba: marcas, IA, descargas y arranque.
-- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas.
+- Fase 2: B-roll gratis de Pexels y Pixabay (también automático), stickers animados, voz en off con IA en el navegador (Piper) y traducir subtítulos con la IA.
+- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas. `src/fase2.js` hace lo mismo con la fase 2.
 
 Para traer una versión nueva del editor del CRM:
 

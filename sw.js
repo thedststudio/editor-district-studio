@@ -1,6 +1,6 @@
 /* Guarda la app para abrirla rápido y sin conexión. Los vídeos nunca pasan por aquí. */
-const V="editor-v3";
-const APP=["./","index.html","src/style.css","src/app.css","src/editor.js","src/viral.js","src/glue.js","manifest.webmanifest","icons/mark.svg","icons/icono-app-192.png"];
+const V="editor-v4";
+const APP=["./","index.html","src/style.css","src/app.css","src/editor.js","src/viral.js","src/fase2.js","src/glue.js","manifest.webmanifest","icons/mark.svg","icons/icono-app-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(APP.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* la app: primero la red (para tener siempre la última versión) y, sin conexión, la copia guardada */
