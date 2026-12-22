@@ -10,6 +10,7 @@ Editor de vídeo para reels, stories y vídeos de clientes. Es una app web insta
 - Montaje con IA a partir de un briefing, con la clave de cada persona: Gemini (gratis) o Claude (de pago por uso).
 - Marcas de cada cliente (colores, tipografía, logo y reglas de vídeo), importables desde la copia de seguridad del CRM.
 - Exportación MP4 hasta 4K.
+- Pestaña «✦ Efectos»: 61 animaciones que se añaden con un clic o escribiendo «/efectos órbita» (órbita, glass, letras detrás, blanco y negro radio, clones, ojo de pez, golden hour, quitar personas…). No necesitan clave de IA.
 - Pestaña «🔥 Viral»: modo viral en un clic, revisión de viralidad (0-100), ganchos (plantillas y con IA), zoom automático, quitar muletillas y sonidos automáticos.
 - 12 estilos de subtítulos de creador (Hormozi, MrBeast, karaoke, neón, una palabra…) con emojis automáticos y palabras clave en color, y 7 animaciones de texto nuevas más 4 en bucle.
 
@@ -23,7 +24,7 @@ El editor es una copia del editor de vídeo del CRM (`copias-hub/index-vNN.html`
 - `tools/patch-editor.js` lo adapta para funcionar fuera de claude.ai (modelos, librerías locales y textos).
 - `src/glue.js` sustituye lo que el CRM daba: marcas, IA, descargas y arranque.
 - Fase 2: B-roll gratis de Pexels y Pixabay (también automático), stickers animados, voz en off con IA en el navegador (Piper) y traducir subtítulos con la IA.
-- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas. `src/fase2.js` hace lo mismo con la fase 2.
+- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas. `src/fase2.js` hace lo mismo con la fase 2 y `src/efectos.js` con los efectos (el catálogo está en `FX`; ideas del paquete público victorpeel-ux/efectos-claude, dibujadas de nuevo).
 
 Para traer una versión nueva del editor del CRM:
 

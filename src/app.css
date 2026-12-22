@@ -32,3 +32,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body)}
 .crmbox{background:var(--sunk);border-radius:12px;padding:12px 14px;margin:12px 0;display:grid;gap:6px}
 .crmbox .note{margin:0}
 .crmbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#352E2E;color:#F2F0EE;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+/* efectos animados */
+#fx-q{width:100%}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.fx-it{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);color:var(--fg);cursor:pointer;text-align:left;display:flex;flex-direction:column}
+.fx-it canvas{width:100%;aspect-ratio:9/16;display:block;background:#222}.fx-it span{font:600 12px/1.25 Inter,system-ui,sans-serif;padding:6px 7px 8px}
+.fx-it:hover,.fx-it:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.vb.fxb{background:#6b4fd8;color:#fff}
