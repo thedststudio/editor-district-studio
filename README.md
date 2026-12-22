@@ -37,3 +37,5 @@ node tools/patch-editor.js src/editor.js
 ## Publicar
 
 Es un sitio estático: GitHub Pages lo sirve tal cual desde la rama `main`.
+
+En cada actualización, sube el número de `src/version.js` (lo usan la app y `sw.js`). Quien tenga el editor abierto ve el aviso «Hay una versión nueva del editor» con el botón «Recargar», que guarda el proyecto antes de recargar (`src/update.js`). Se mira cada 5 minutos y al volver a la ventana.
