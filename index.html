@@ -17,13 +17,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="src/style.css">
 <link rel="stylesheet" href="src/app.css">
+<link rel="stylesheet" href="src/simple.css">
 </head><body>
 <header class="edtop">
   <div class="edbrand"><img src="icons/mark.svg" alt="" width="26" height="26"><div><b>Editor</b><small>The District Studio</small></div></div>
   <div class="edact">
-    <button class="btn ghost" data-a="brands">Marcas</button>
-    <button class="btn ghost" data-a="ai">IA</button>
-    <select id="langSel" class="filter" data-noi18n aria-label="Idioma / Language"></select>
+    <button class="btn ghost" data-a="brands">Mis marcas</button>
+    <details class="edset"><summary aria-label="Ajustes" title="Ajustes"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M8 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></summary>
+      <div><button class="btn" data-a="ai">Ajustes de IA</button><label><span>Idioma</span><select id="langSel" class="filter" data-noi18n aria-label="Idioma / Language"></select></label></div></details>
   </div>
 </header>
 <main class="gut" id="main" hidden></main>
@@ -33,6 +34,7 @@
 <script src="src/viral.js"></script>
 <script src="src/fase2.js"></script>
 <script src="src/efectos.js"></script>
+<script src="src/simple.js"></script>
 <script src="src/update.js"></script>
 <script src="src/glue.js"></script>
 <script src="src/sync.js"></script>
