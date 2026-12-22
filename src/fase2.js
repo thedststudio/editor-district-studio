@@ -38,7 +38,7 @@ function x2RenderBroll(){
   <div class="row" style="margin-top:6px"><button class="btn sm ai" data-a="ve" data-k="x2Auto" ${VE.clips.length?"":"disabled"}>✨ B-roll automático</button><span class="note" style="flex:1 1 150px;min-width:0">${i18Str("Elige momentos de lo que se dice y pone un clip en cada uno.")}</span></div>
   <p class="note" id="x2-msg" role="status" style="margin:6px 0">${esc(X2.msg)}</p>
   <div class="x2-grid">${X2.res.map((v,i)=>`<button class="x2-it" data-a="ve" data-k="x2Pick" data-i="${i}" aria-label="${esc(i18Str("Añadir este clip"))}"><img src="${esc(v.img)}" alt="" loading="lazy"><span data-noi18n>${esc(v.by)} · ${Math.round(v.dur)} s</span></button>`).join("")}</div>`:""}
-  <details class="vz-more"${has?"":" open"}><summary>${i18Str("Claves (gratis)")}</summary>
+  <details class="vz-more"><summary>${i18Str(has?"Claves (gratis)":"Activar vídeos gratis (pide una clave)")}</summary>
   <label class="vf"><span>Clave de Pexels · <a href="https://www.pexels.com/api/new/" target="_blank" rel="noopener">${i18Str("conseguirla gratis")}</a></span><input id="x2-pk" type="password" value="${esc(pk)}" autocomplete="off"></label>
   <label class="vf"><span>Clave de Pixabay · <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">${i18Str("conseguirla gratis")}</a></span><input id="x2-px" type="password" value="${esc(px)}" autocomplete="off"></label>
   <div class="row"><button class="btn sm" data-a="ve" data-k="x2Keys">Guardar claves</button></div><p class="note" style="margin:6px 0 0">${i18Str("Se guardan solo en este navegador.")}</p></details>`;

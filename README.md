@@ -24,7 +24,7 @@ El editor es una copia del editor de vídeo del CRM (`copias-hub/index-vNN.html`
 - `tools/patch-editor.js` lo adapta para funcionar fuera de claude.ai (modelos, librerías locales y textos).
 - `src/glue.js` sustituye lo que el CRM daba: marcas, IA, descargas y arranque.
 - Fase 2: B-roll gratis de Pexels y Pixabay (también automático), stickers animados, voz en off con IA en el navegador (Piper) y traducir subtítulos con la IA.
-- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas. `src/fase2.js` hace lo mismo con la fase 2 y `src/efectos.js` con los efectos (el catálogo está en `FX`; ideas del paquete público victorpeel-ux/efectos-claude, dibujadas de nuevo).
+- `src/viral.js` añade las funciones virales encima del editor copiado, sin tocarlo: así se puede volver a copiar el editor del CRM sin perderlas. `src/fase2.js` hace lo mismo con la fase 2 y `src/efectos.js` con los efectos (el catálogo está en `FX`; ideas del paquete público victorpeel-ux/efectos-claude, dibujadas de nuevo). `src/simple.js` y `src/simple.css` ponen la pantalla de inicio y el editor simplificado (6 grupos en lugar de 12 pestañas, barra al tocar un clip y versión móvil): recolocan lo que ya crea el editor, así que una función nueva solo hay que añadirla a su grupo en `SXG`.
 
 Para traer una versión nueva del editor del CRM:
 
