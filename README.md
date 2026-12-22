@@ -10,7 +10,7 @@ Editor de vídeo para reels, stories y vídeos de clientes. Es una app web insta
 - Montaje con IA a partir de un briefing, con la clave de cada persona: Gemini (gratis) o Claude (de pago por uso).
 - Marcas de cada cliente (colores, tipografía, logo y reglas de vídeo), importables desde la copia de seguridad del CRM.
 - Exportación MP4 hasta 4K.
-- Pestaña «✦ Efectos»: 61 animaciones que se añaden con un clic o escribiendo «/efectos órbita» (órbita, glass, letras detrás, blanco y negro radio, clones, ojo de pez, golden hour, quitar personas…). No necesitan clave de IA.
+- Pestaña «✦ Efectos»: 61 animaciones que se añaden con un clic o escribiendo «/efectos órbita» (órbita, glass, letras detrás, blanco y negro, clones, ojo de pez, golden hour, quitar personas…). Valen para vídeos y fotos (con «Guardar como foto»). No necesitan clave de IA ni envían nada fuera.
 - Pestaña «🔥 Viral»: modo viral en un clic, revisión de viralidad (0-100), ganchos (plantillas y con IA), zoom automático, quitar muletillas y sonidos automáticos.
 - 12 estilos de subtítulos de creador (Hormozi, MrBeast, karaoke, neón, una palabra…) con emojis automáticos y palabras clave en color, y 7 animaciones de texto nuevas más 4 en bucle.
 

@@ -16,3 +16,7 @@ Fase 2:
 - Stickers animados: Noto Animated Emoji de Google (fonts.gstatic.com, Apache-2.0 / CC BY 4.0).
 - Voz en off: Piper TTS en el navegador (@mintplex-labs/piper-tts-web 1.0.5, MIT) desde cdn.jsdelivr.net; voces de Piper (huggingface.co/diffusionstudio/piper-voices), ONNX Runtime desde cdnjs.
 - B-roll: API de Pexels y de Pixabay con la clave gratis de cada persona. Vídeos con licencia libre de cada servicio.
+
+Efectos (`src/efectos.js`), se descargan solo al usarlos:
+- Recorte preciso de personas en fotos y en «Quitar personas»: selfie multiclass de MediaPipe (Google, Apache-2.0).
+- Relleno del fondo en «Quitar personas»: LaMa (Apache-2.0), versión reducida `huggingface.co/othytenk/lama-int4-int8`, con ONNX Runtime Web 1.31.1 (MIT) desde cdn.jsdelivr.net.
