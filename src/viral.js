@@ -212,10 +212,10 @@ function vxZoomOff(){let n=0;VE.clips.forEach(c=>{if(c.az){delete c.kf;delete c.
 
 /* ---------- 5. Ganchos ---------- */
 const VXH=[
-  ["Curiosidad",["Nadie te cuenta esto sobre {tema}","Esto cambió por completo mi forma de {tema}","El secreto que usan los que más venden","No vas a creer lo que pasó al final","Lo que nadie te dice de {tema}"]],
+  ["Curiosidad",["Nadie te cuenta esto sobre {tema}","Esto cambió por completo mi forma de {tema}","Lo que me habría gustado saber sobre {tema}","No vas a creer lo que pasó al final","Lo que nadie te dice de {tema}"]],
   ["Error",["El error que te está costando clientes","Deja de hacer esto en tu {tema}","Si haces esto, para ya","3 errores que veo cada día en {tema}"]],
   ["Lista",["3 trucos para {tema} en 30 segundos","5 cosas que haría si empezara hoy","Guarda esto para tu próximo {tema}","Los 3 pasos que nadie sigue"]],
-  ["Resultado",["Cómo pasamos de 0 a 10.000 en 30 días","Así conseguimos el doble de clientes","Antes y después de cambiar esto","Hicimos esto y las ventas subieron"]],
+  ["Resultado",["Antes y después de cambiar esto","Esto es lo que cambió en {tema}","Así lo hicimos, paso a paso","Mira el resultado al final"]],
   ["Polémica",["Opinión impopular: {tema} no funciona","Esto no te lo dirá ninguna agencia","Todo el mundo lo hace mal","Lo siento, pero tenía que decirlo"]],
   ["Directo",["Para. Esto te interesa si tienes un negocio","Si tienes un negocio, mira esto","Esto es para ti si quieres más clientes","En 30 segundos te explico {tema}"]]
 ];
@@ -236,12 +236,12 @@ function vxCheck(){
   add(T>=6&&T<=60,15,`Duración: ${T.toFixed(0)} s`,T>60?"Por debajo de 60 s se termina de ver mucho más. Recorta lo que no sume.":T<6?"Muy corto: la gente no llega a entender la idea.":"");
   const hookTxt=VE.texts.some(t=>t.start<1.2),hookVoice=(VE.subs?.segs||[]).length&&vxFirstWord()<1.2;
   add(hookTxt||hookVoice,15,"Gancho en el primer segundo","Pon un texto grande o empieza hablando desde el primer segundo.","vxHookTab");
-  add(!!VE.subs,15,"Subtítulos","El 80 % ve los reels sin sonido. Pon subtítulos con un estilo llamativo.","vxSubsTab");
-  const shots=cl.length+cl.reduce((a,c)=>a+(c.az&&c.kf?Math.floor(c.kf.length/2):0),0),avg=T/Math.max(1,shots);
-  add(avg<=3.5,15,`Ritmo: un cambio cada ${avg.toFixed(1)} s`,"Que algo cambie cada 2 o 3 segundos: corte, zoom o texto.","vxZoomGo");
-  add(VE.aud.some(a=>a.kind==="music")||VE.aud.length>2,10,"Música o efectos de sonido","Una música de fondo y algún efecto dan ritmo.","vxSfxGo");
-  add(!!VE.bar,5,"Barra de progreso","Ayuda a ver el vídeo hasta el final.","vxBar");
-  add(VE.texts.some(t=>t.start+t.dur>=T-3.5&&T>4),10,"Llamada a la acción al final","Termina con «Guarda este vídeo», «Sígueme» o «Escríbenos».","vxCta");
+  add(!!VE.subs||VXST.rep&&!DXTY[VXST.rep.ty],15,"Subtítulos","Mucha gente ve los reels sin sonido.","vxSubsTab");
+  const shots=cl.length+cl.reduce((a,c)=>a+(c.az&&c.kf?Math.floor(c.kf.length/2):0),0)+VE.ov.length,avg=T/Math.max(1,shots),calm=["historia","elegante","visc"].includes(VXST.rep?.ty),lim=calm?6:3.5;
+  add(avg<=lim,15,`Ritmo: un cambio cada ${avg.toFixed(1)} s`,calm?"Incluso en un vídeo tranquilo, cambia algo cada 5 o 6 segundos.":"Que algo cambie cada 2 o 3 segundos: corte, zoom o texto.","vxZoomGo");
+  const gaps=dxVoiced().length?dxDead():0;add(!gaps,10,gaps?`Pausas largas: ${gaps}`:"Sin pausas muertas","Una pausa de más de un segundo es donde la gente se va.","vxRaw");
+  const rep=dxLeft();add(!rep,5,rep?`Tomas repetidas sin quitar: ${rep}`:"Sin tomas repetidas","Quítalas en «Del bruto».","vxRaw");
+  add(calm||VE.texts.some(t=>t.start+t.dur>=T-3.5&&T>4),10,calm?"Final limpio, sin texto encima":"Llamada a la acción al final","Termina con «Guarda este vídeo», «Sígueme» o «Escríbenos».","vxCta");
   const sf=veSafe(),bad=VE.texts.filter(t=>{const q=veTBox(t);return q.t<sf.t-1||q.t+q.h>100-sf.b+1}).length;
   add(!bad,5,"Textos dentro de la zona segura",bad?"Hay textos que tapará la interfaz de la red. Activa la zona segura para verlo.":"");
   const score=S.reduce((a,x)=>a+(x.ok?x.pts:0),0);return{score,S};
@@ -259,9 +259,9 @@ const VXST={tema:""};
 function vxRender(){
   const b=veEl("ve-viral");if(!b)return;const {btn,chip}=vI,off=VE.exporting||VE.aiBusy||VXST.busy?"disabled":"",has=VE.clips.length>0;
   const r=has?vxCheck():null,col=r?(r.score>=80?"var(--ok,#2e9e5b)":r.score>=55?"var(--warn,#c98a00)":"var(--bad,#d9443a)"):"";
-  b.innerHTML=`<h3>Modo viral en un clic</h3><p class="note" style="margin:0 0 8px">Pone subtítulos con estilo, quita silencios y muletillas, añade zooms, barra de progreso y sonidos. Si no te gusta, deshaz con ↶.</p>
-  <div class="row"><button class="btn pri" data-a="ve" data-k="vxAll" ${off||(has?"":"disabled")}>🔥 Hacerlo viral</button><span class="note" id="vx-msg" role="status" style="flex:1 1 160px;min-width:0">${esc(VXST.msg||"")}</span></div>
-  ${r?`<h3>Revisión de viralidad</h3><div class="vx-score"><b style="color:${col}" data-noi18n>${r.score}</b><span data-noi18n>/100</span></div><ul class="vx-list">${r.S.map(x=>`<li class="${x.ok?"ok":"no"}"><span>${x.ok?"✓":"✗"}</span><div><b>${esc(i18Str(x.txt))}</b>${!x.ok&&x.tip?`<small>${esc(i18Str(x.tip))}</small>`:""}</div>${!x.ok&&x.fix?`<button class="btn sm" data-a="ve" data-k="${x.fix}" ${off}>${i18Str("Arreglar")}</button>`:""}</li>`).join("")}</ul>`:""}
+  if(VXST.busy){b.innerHTML=dxBox();return}
+  b.innerHTML=`${dxBox()}<span class="note" id="vx-msg" role="status">${esc(VXST.msg||"")}</span>
+  ${r?`<h3>Repaso antes de publicar</h3><div class="vx-score"><b style="color:${col}" data-noi18n>${r.score}</b><span data-noi18n>/100</span></div><ul class="vx-list">${r.S.map(x=>`<li class="${x.ok?"ok":"no"}"><span>${x.ok?"✓":"✗"}</span><div><b>${esc(i18Str(x.txt))}</b>${!x.ok&&x.tip?`<small>${esc(i18Str(x.tip))}</small>`:""}</div>${!x.ok&&x.fix?`<button class="btn sm" data-a="ve" data-k="${x.fix}" ${off}>${i18Str("Arreglar")}</button>`:""}</li>`).join("")}</ul>`:""}
   <h3>Gancho (primeros 3 segundos)</h3><label class="vf"><span>Tema (opcional, para rellenar las frases)</span><input id="vx-tema" value="${esc(VXST.tema)}" placeholder="${esc(i18Str("ej: tu restaurante"))}"></label>
   ${VXH.map(([c,L],i)=>`<details class="vz-more"${i?"":" open"}><summary>${i18Str(c)}</summary><div class="vchips">${L.map((h,j)=>chip("vxHook",esc(vxHk(h)),false,`data-i="${i}.${j}"`)).join("")}</div></details>`).join("")}
   <div class="row" style="margin-top:8px">${btn("vxHookAI","✨ Ganchos con IA","","ai")}</div><div id="vx-hai"></div>
@@ -288,21 +288,7 @@ async function vxHookAI(){
     if(box)box.innerHTML=L.length?`<div class="vchips">${L.map((h,i)=>vI.chip("vxHookT",esc(h),false,`data-i="${i}" data-noi18n`)).join("")}</div>`:"";VXST.ai=L;
   }catch(e){if(box)box.innerHTML=`<p class="note" style="color:var(--bad)">${esc(typeof aiErr==="function"?aiErr(e):"La IA no respondió.")}</p>`}
 }
-async function vxAll(){
-  if(VXST.busy)return;VXST.busy=1;const snap=veStr();vxRender();const done=[];
-  try{
-    if(!VE.subs){vxSay(i18Str("Creando subtítulos…"));if(!vzShow()||!VE.subs)await vzMake(false);if(!VE.subs)vzShow()}
-    if(VE.subs){VE.subs.style=VE.subs.style&&VXS[VE.subs.style]?.[1]?VE.subs.style:"hormozi";VE.subs.emo=1;done.push(i18Str("subtítulos con estilo"))}
-    vxSay(i18Str("Quitando silencios…"));const s=veSilCut(.4);if(s.n)done.push(`${s.n} ${i18Str("silencios")}`);
-    const f=vxFillers(1);if(f.words){const q=vxCutRanges(f.rm);if(q.n)done.push(`${q.n} ${i18Str("muletillas")}`)}
-    if(vxZoom("punch",VE.subs?"phrase":"3"))done.push(i18Str("zoom automático"));
-    if(!VE.bar){VE.bar={p:"b",a:0};done.push(i18Str("barra de progreso"))}
-    vxSay(i18Str("Añadiendo sonidos…"));const n=await vxSfxAuto();if(n)done.push(`${n} ${i18Str("sonidos")}`);
-    vePush(snap);VE.sel=null;veRenderAll();veSeek(0);
-    vxSay(done.length?i18Str("Hecho")+": "+done.join(", ")+".":i18Str("No había nada que cambiar."));
-  }catch(e){console.warn("viral",e);vxSay(i18Str("No se pudo terminar. Deshaz con ↶ si hace falta."))}
-  VXST.busy=0;vxRender();
-}
+/* vxAll (el modo viral) está en src/director.js */
 const veAct0=veAct;
 veAct=function(k,el){
   if(!/^vx/.test(k||""))return veAct0(k,el);
@@ -313,6 +299,7 @@ veAct=function(k,el){
     case "vxHookT":vxAddHook(VXST.ai?.[Number(i)]||"");return;
     case "vxHookAI":vxHookAI();return;
     case "vxHookTab":veEl("vx-tema")?.focus();veEl("vx-tema")?.scrollIntoView({block:"center"});return;
+    case "vxRaw":veTab("raw");return;
     case "vxSubsTab":veTab("subs");return;
     case "vxZoomGo":{const n=vxZoom(veEl("vx-zm")?.value||"punch",veEl("vx-ze")?.value||"3");if(!n){toast("No hay clips donde poner zoom.");return}re();vxSay(`${i18Str("Zoom automático en")} ${n} ${i18Str("clips")}.`);vxRender();return}
     case "vxZoomOff":vxZoomOff();re();vxRender();return;
@@ -327,4 +314,4 @@ veAct=function(k,el){
 };
 
 /* textos en inglés */
-for(const [k,v] of Object.entries({"🔥 Viral":"🔥 Viral","Modo viral en un clic":"One-click viral mode","Hacerlo viral":"Make it viral","Revisión de viralidad":"Virality check","Gancho (primeros 3 segundos)":"Hook (first 3 seconds)","Zoom automático":"Auto zoom","Quitar muletillas":"Remove filler words","Sonido automático":"Auto sound","Arreglar":"Fix","Poner zoom automático":"Add auto zoom","Quitar zoom automático":"Remove auto zoom","Mayúsculas":"Uppercase","Palabra que salta":"Bouncing word","Palabras clave en color":"Coloured keywords","Emojis automáticos":"Auto emojis","Rebote":"Bounce","Golpe (stomp)":"Stomp","Elástico":"Elastic","Letra a letra":"Letter by letter","Cae desde arriba":"Drop in","Marcador":"Highlighter","Ola":"Wave","Brillo":"Glow","Arcoíris":"Rainbow","Ganchos con IA":"AI hooks"}))if(!I18N[k])I18N[k]=[k,v];
+for(const [k,v] of Object.entries({"🔥 Viral":"🔥 Viral","Modo viral en un clic":"One-click viral mode","Hacerlo viral":"Make it viral","Repaso antes de publicar":"Check before posting","Gancho (primeros 3 segundos)":"Hook (first 3 seconds)","Zoom automático":"Auto zoom","Quitar muletillas":"Remove filler words","Sonido automático":"Auto sound","Arreglar":"Fix","Poner zoom automático":"Add auto zoom","Quitar zoom automático":"Remove auto zoom","Mayúsculas":"Uppercase","Palabra que salta":"Bouncing word","Palabras clave en color":"Coloured keywords","Emojis automáticos":"Auto emojis","Rebote":"Bounce","Golpe (stomp)":"Stomp","Elástico":"Elastic","Letra a letra":"Letter by letter","Cae desde arriba":"Drop in","Marcador":"Highlighter","Ola":"Wave","Brillo":"Glow","Arcoíris":"Rainbow","Ganchos con IA":"AI hooks"}))if(!I18N[k])I18N[k]=[k,v];
