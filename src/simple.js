@@ -8,7 +8,7 @@ const SXI={media:"M4 5h16v14H4z M10 9l5 3-5 3z",text:"M5 6V5h14v1 M12 5v14 M9 19
   undo:"M9 7l-5 5 5 5 M4 12h10a6 6 0 0 1 6 6",redo:"M15 7l5 5-5 5 M20 12H10a6 6 0 0 0-6 6",plus:"M12 5v14 M5 12h14",back:"M15 5l-7 7 7 7",ok:"M5 12l5 5 9-10",more:"M5 12h.01 M12 12h.01 M19 12h.01",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",phone:"M7 3h10v18H7z",eye:"M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",brand:"M12 3l8 5v8l-8 5-8-5V8z"};
 const sxI=(k,s=22)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==="more"?3:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${SXI[k]}"/></svg>`;
 /* grupos del menú: [clave, nombre, paneles que contiene] */
-const SXG=[["media","Medios",[["media","Tus clips"],["proj","Formato y logo"]]],["text","Texto",[["text","Texto"]]],["subs","Subtítulos",[["subs","Subtítulos"]]],["aud","Sonido",[["aud","Sonido"]]],["fx","Efectos",[["fx","Animados"],["trans","Transiciones"],["stk","Stickers"]]],["magic","Mágico",[["viral","Modo viral"],["ia","Pide un cambio"]]]];
+const SXG=[["media","Medios",[["media","Tus clips"],["proj","Formato y logo"]]],["text","Texto",[["text","Texto"]]],["subs","Subtítulos",[["subs","Subtítulos"]]],["aud","Sonido",[["aud","Sonido"]]],["fx","Efectos",[["fx","Animados"],["trans","Transiciones"],["stk","Stickers"]]],["magic","Mágico",[["raw","Del bruto"],["viral","Modo viral"],["ia","Pide un cambio"]]]];
 const SXT={edit:"Ajustes",out:"Exportar"};
 const sxMob=()=>matchMedia("(max-width:860px),(max-height:500px)").matches;
 const sxGrp=t=>SXG.find(g=>g[2].some(p=>p[0]===t));
@@ -25,7 +25,7 @@ function sxBuild(){
     <div class="sx-pills"><span class="sx-pill" id="sx-cli">${sxI("brand",17)}</span><span class="sx-pill">${sxI("clock",17)}<span id="sx-dur"></span></span><span class="sx-pill">${sxI("phone",17)}<select id="sx-asp" data-t="proj" data-p="aspect" aria-label="Formato"></select></span><span class="sx-pill" id="sx-sub">${sxI("subs",17)}</span></div>
     <details id="sx-more"><summary>Más detalles</summary><div id="sx-gap"></div><div class="sx-det" id="sx-det"><div id="sx-lang"></div></div></details>
     <div id="sx-go"></div><div id="sx-plan"></div></div>
-  <div class="sx-alt" id="sx-alt"><button class="sx-altb" data-a="ve" data-k="go" data-n="3">${sxI("split")}<span><b>Editar a mano</b><small>Sin IA, directo al editor</small></span></button></div>
+  <div class="sx-alt" id="sx-alt"><button class="sx-altb full sx-raw" data-a="ve" data-k="dxHome">${sxI("magic")}<span><b>Montar desde el bruto</b><small>Corta errores, repeticiones y silencios, y ordena lo que dices. Sin clave de IA</small></span></button><button class="sx-altb" data-a="ve" data-k="go" data-n="3">${sxI("split")}<span><b>Editar a mano</b><small>Sin IA, directo al editor</small></span></button></div>
   <div class="sx-foot"><button class="btn ghost" id="sx-new" data-a="ve" data-k="new">Nuevo proyecto</button><p class="note">Los vídeos se editan en tu navegador y no se suben a ningún sitio.</p></div>`);
   const s1=E("ve-s1"),s2=E("ve-s2"),q=i=>home.querySelector("#"+i),drop=E("ve-drop"),ta=E("ve-ai-txt");
   drop.querySelector("span").textContent="Arrástralos aquí o elígelos del ordenador o del móvil";

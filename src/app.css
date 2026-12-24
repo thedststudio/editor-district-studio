@@ -48,3 +48,15 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body)}
 .updbt button:focus-visible{outline:2px solid #B7AE98;outline-offset:2px}
 body:has(.updbar) .crmbar{bottom:104px}
 @media (max-width:560px){.updbar{width:calc(100vw - 24px);flex-wrap:wrap}body:has(.updbar) .crmbar{bottom:150px}}
+/* del bruto y modo viral */
+.dx-opt{display:grid;gap:2px;margin-bottom:10px}.dx-go{width:100%;justify-content:center;min-height:46px;margin:4px 0 10px}
+.dx-rep{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:14px;line-height:1.45}
+.dx-list{display:grid;gap:4px;margin-bottom:14px}.dx-r{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 2px}
+.dx-t{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;gap:8px;padding:8px;font-size:14px;line-height:1.35}.dx-t b{flex:none;min-width:34px;font-size:12px;line-height:19px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dx-t small{display:block;margin-top:2px;color:var(--muted);font-size:12px}.dx-r.off{background:var(--sunk);border-style:dashed}.dx-r.off .dx-t span span{text-decoration:line-through;color:var(--muted)}
+.dx-b{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:30px;height:40px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}.dx-b:hover{background:var(--sunk);color:var(--fg)}
+:is(.dx-t,.dx-b,.dx-dl):focus-visible{outline:2px solid #8C836D;outline-offset:1px;border-radius:8px}
+.dx-card{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--sunk)}.dx-card p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.dx-did{display:grid;gap:2px}.dx-dl{all:unset;box-sizing:border-box;display:flex;gap:8px;padding:7px 4px;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}button.dx-dl{cursor:pointer}button.dx-dl:hover{background:var(--sunk)}.dx-dl b{flex:none;min-width:38px;font-size:12px;line-height:19px;color:var(--muted)}
+.dx-not{margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--muted)}
+@media (max-width:860px){.dx-b{width:38px;height:44px}}
