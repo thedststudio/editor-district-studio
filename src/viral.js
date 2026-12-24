@@ -52,7 +52,7 @@ vzDraw=function(ctx,cw,ch,loc){
   const big=st==="one"?1.45:st==="beast"||st==="hormozi"?1.08:st==="minimal"?.78:1,fs=u.size*sc*big,lh=fs*1.28;
   const wt=st==="minimal"?600:900;ctx.save();ctx.font=`${wt} ${fs}px ${veFam()}`;ctx.textBaseline="alphabetic";ctx.textAlign="left";ctx.lineJoin="round";
   const ww=words.map(w=>[txt(w[0]),w[1],w[2]]);
-  const {L,W,sp}=vzLines(ctx,ww,cw*(VE.aspect==="9:16"?.76:.84)),h=L.length*lh,y0=clamp(u.y/100*ch-h/2,ch*.02,ch*.98-h),wd=Math.max(...L.map(l=>l.w)),pad=fs*.34;
+  const {L,W,sp}=vzLines(ctx,ww,cw*(VE.aspect==="9:16"?.66:.84)),h=L.length*lh,y0=clamp(u.y/100*ch-h/2,ch*.02,ch*.98-h),wd=Math.max(...L.map(l=>l.w)),pad=fs*.34;
   const rr=(a,b,c,d,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(a,b,c,d,r);else ctx.rect(a,b,c,d);ctx.fill()};
   if(st==="box"){ctx.fillStyle=bg;rr(cw/2-wd/2-pad,y0-pad*.5,wd+pad*2,h+pad,pad*.8)}
   /* emoji encima de la frase */
@@ -232,7 +232,7 @@ async function vxSfxAuto(){
 /* ---------- 7. Revisión de viralidad ---------- */
 function vxCheck(){
   const T=veTotal(),cl=VE.clips,S=[],add=(ok,pts,txt,tip,fix)=>S.push({ok,pts,txt,tip,fix});
-  const vert=VE.aspect==="9:16";add(vert,10,"Formato vertical 9:16","Reels, TikTok y Shorts se ven a pantalla completa en vertical.","vxV916");
+  const vert=VE.aspect==="9:16";add(vert,5,"Formato vertical 9:16","Reels, TikTok y Shorts se ven a pantalla completa en vertical.","vxV916");
   add(T>=6&&T<=60,15,`Duración: ${T.toFixed(0)} s`,T>60?"Por debajo de 60 s se termina de ver mucho más. Recorta lo que no sume.":T<6?"Muy corto: la gente no llega a entender la idea.":"");
   const hookTxt=VE.texts.some(t=>t.start<1.2),hookVoice=(VE.subs?.segs||[]).length&&vxFirstWord()<1.2;
   add(hookTxt||hookVoice,15,"Gancho en el primer segundo","Pon un texto grande o empieza hablando desde el primer segundo.","vxHookTab");
@@ -242,8 +242,8 @@ function vxCheck(){
   const gaps=dxVoiced().length?dxDead():0;add(!gaps,10,gaps?`Pausas largas: ${gaps}`:"Sin pausas muertas","Una pausa de más de un segundo es donde la gente se va.","vxRaw");
   const rep=dxLeft();add(!rep,5,rep?`Tomas repetidas sin quitar: ${rep}`:"Sin tomas repetidas","Quítalas en «Del bruto».","vxRaw");
   add(calm||VE.texts.some(t=>t.start+t.dur>=T-3.5&&T>4),10,calm?"Final limpio, sin texto encima":"Llamada a la acción al final","Termina con «Guarda este vídeo», «Sígueme» o «Escríbenos».","vxCta");
-  const sf=veSafe(),bad=VE.texts.filter(t=>{const q=veTBox(t);return q.t<sf.t-1||q.t+q.h>100-sf.b+1}).length;
-  add(!bad,5,"Textos dentro de la zona segura",bad?"Hay textos que tapará la interfaz de la red. Activa la zona segura para verlo.":"");
+  const sf=veSafe(),zb=znBad(),bad=znOn()?zb.length:VE.texts.filter(t=>{const q=veTBox(t);return q.t<sf.t-1||q.t+q.h>100-sf.b+1}).length;
+  add(!bad,10,"Cada cosa en su sitio",zb.length?[...new Set(zb.map(q=>i18Str(ZNT[q.k])))].join(" "):bad?"Hay textos que tapará la interfaz de la red. Activa la zona segura para verlo.":"",znOn()?"znFix":"");
   const score=S.reduce((a,x)=>a+(x.ok?x.pts:0),0);return{score,S};
 }
 function vxFirstWord(){let x=0;for(const c of VE.clips){const g=(VE.subs?.segs||[]).filter(g=>g.src===c.src).flatMap(g=>g.w).filter(w=>w[1]>=c.inT&&w[1]<=c.outT).sort((a,b)=>a[1]-b[1]);if(g.length)return x+clipRel(c,g[0][1]);x+=clipLen(c)}return 99}
@@ -261,7 +261,7 @@ function vxRender(){
   const r=has?vxCheck():null,col=r?(r.score>=80?"var(--ok,#2e9e5b)":r.score>=55?"var(--warn,#c98a00)":"var(--bad,#d9443a)"):"";
   if(VXST.busy){b.innerHTML=dxBox();return}
   b.innerHTML=`${dxBox()}<span class="note" id="vx-msg" role="status">${esc(VXST.msg||"")}</span>
-  ${r?`<h3>Repaso antes de publicar</h3><div class="vx-score"><b style="color:${col}" data-noi18n>${r.score}</b><span data-noi18n>/100</span></div><ul class="vx-list">${r.S.map(x=>`<li class="${x.ok?"ok":"no"}"><span>${x.ok?"✓":"✗"}</span><div><b>${esc(i18Str(x.txt))}</b>${!x.ok&&x.tip?`<small>${esc(i18Str(x.tip))}</small>`:""}</div>${!x.ok&&x.fix?`<button class="btn sm" data-a="ve" data-k="${x.fix}" ${off}>${i18Str("Arreglar")}</button>`:""}</li>`).join("")}</ul>`:""}
+  ${r?`<h3>Repaso antes de publicar</h3><div class="vx-score"><b style="color:${col}" data-noi18n>${r.score}</b><span data-noi18n>/100</span></div><ul class="vx-list">${r.S.map(x=>`<li class="${x.ok?"ok":"no"}"><span>${x.ok?"✓":"✗"}</span><div><b>${esc(i18Str(x.txt))}</b>${!x.ok&&x.tip?`<small>${esc(i18Str(x.tip))}</small>`:""}</div>${!x.ok&&x.fix?`<button class="btn sm" data-a="ve" data-k="${x.fix}" ${off}>${i18Str("Arreglar")}</button>`:""}</li>`).join("")}</ul>${znOn()?`<div class="row" style="margin:0 0 6px"><button class="btn" data-a="ve" data-k="znSee" aria-pressed="${VE.safe?"true":"false"}">${i18Str(VE.safe?"Ocultar la plantilla":"Ver la plantilla sobre el vídeo")}</button></div>`:""}`:""}
   <h3>Gancho (primeros 3 segundos)</h3><label class="vf"><span>Tema (opcional, para rellenar las frases)</span><input id="vx-tema" value="${esc(VXST.tema)}" placeholder="${esc(i18Str("ej: tu restaurante"))}"></label>
   ${VXH.map(([c,L],i)=>`<details class="vz-more"${i?"":" open"}><summary>${i18Str(c)}</summary><div class="vchips">${L.map((h,j)=>chip("vxHook",esc(vxHk(h)),false,`data-i="${i}.${j}"`)).join("")}</div></details>`).join("")}
   <div class="row" style="margin-top:8px">${btn("vxHookAI","✨ Ganchos con IA","","ai")}</div><div id="vx-hai"></div>
@@ -277,7 +277,7 @@ const vxHk=h=>h.replace("{tema}",VXST.tema.trim()||i18Str("tu negocio"));
 const vxSay=m=>{VXST.msg=m;const e=veEl("vx-msg");if(e)e.textContent=m};
 function vxAddHook(text){
   const snap=veStr(),S=VTS.title[1],t={id:veId("t"),text,start:0,dur:Math.min(3,Math.max(1.5,veTotal()||3)),x:50,y:VE.aspect==="9:16"?30:24,color:"#FFFFFF",...S,size:84,anim:"stomp",ao:"fade",st:"#000000",sh:1,up:1,bg:""};
-  VE.texts.push(t);VE.sel={type:"text",id:t.id};vePush(snap);veRenderAll();veSeek(.6);
+  if(znOn())znText(t);VE.texts.push(t);VE.sel={type:"text",id:t.id};vePush(snap);veRenderAll();veSeek(.6);
 }
 async function vxHookAI(){
   const box=veEl("vx-hai");const said=VE.clips.map(c=>vzSaid(c.src)).join(" ").slice(0,2500);
@@ -307,9 +307,9 @@ veAct=function(k,el){
       const q=vxCutRanges(f.rm);if(!q.n){toast("No se han encontrado muletillas. Whisper a veces ya no las escribe.");return}re();vxSay(`${i18Str("Muletillas quitadas")}: ${q.n} (${q.sec.toFixed(1)} s).`);vxRender();return}
     case "vxSfxGo":vxSfxAuto().then(n=>{re();vxSay(`${n} ${i18Str("sonidos añadidos")}.`);vxRender()});return;
     case "vxSfxOff":VE.aud=VE.aud.filter(a=>!a.vxa);re();vxRender();return;
-    case "vxV916":VE.aspect="9:16";if(VE.subs)VE.subs.y=69;veSetCanvas();re();vxRender();return;
+    case "vxV916":VE.aspect="9:16";if(VE.subs)VE.subs.y=znSubY();veSetCanvas();re();vxRender();return;
     case "vxBar":VE.bar={p:"b",a:0};re();vxRender();return;
-    case "vxCta":{const T=veTotal(),S=VTS.box[1],t={id:veId("t"),text:i18Str("Guarda este vídeo 📌"),start:r2(Math.max(0,T-3)),dur:3,x:50,y:VE.aspect==="9:16"?62:70,...S,bg:veBrand().primary||"#000000",anim:"bounce",ao:"fade"};t.color=veInk(t.bg);VE.texts.push(t);VE.sel={type:"text",id:t.id};re();vxRender();return}
+    case "vxCta":{const T=veTotal(),S=VTS.box[1],t={id:veId("t"),text:i18Str("Guarda este vídeo 📌"),start:r2(Math.max(0,T-3)),dur:3,x:50,y:VE.aspect==="9:16"?62:70,...S,bg:veBrand().primary||"#000000",anim:"bounce",ao:"fade"};t.color=veInk(t.bg);if(znOn())znText(t);VE.texts.push(t);VE.sel={type:"text",id:t.id};re();vxRender();return}
   }
 };
 
