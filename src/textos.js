@@ -1,6 +1,6 @@
 /* «Recomendados»: propone textos para la pantalla y la persona elige cuáles añadir.
    Dos puntos de partida: lo que se dice en el vídeo o la idea que escribe la persona (para vídeos sin voz son subtítulos escritos).
-   Con clave de IA los redacta la IA; sin clave, desde la voz salen frases literales. */
+   Sin clave, desde la voz salen frases literales y desde la idea los escribe ia.js; con clave propia los redacta Gemini o Claude. */
 const RC={from:"",busy:0,msg:"",err:"",L:[],sig:"",ai:0,ver:0,run:0};
 const RCR={gancho:"Titular",apoyo:"Texto de apoyo",dato:"Dato en grande",subtitulo:"Subtítulo",cierre:"Cierre"};
 const rcSig=()=>JSON.stringify(VE.clips.map(c=>[c.src,c.inT,c.outT,c.speed]));
@@ -50,13 +50,13 @@ function rcClean(A){ /* en orden, dentro del vídeo, sin pisarse ni repetirse */
 }
 async function rcRun(more){
   if(RC.busy||VE.exporting||VE.aiBusy||VXST.busy||DX.busy||VZ.job||VRF.job||VE.jobB)return;if(!VE.clips.length){toast("Añade antes un vídeo o una foto.");return}
-  const from=RC.from=rcFrom(),ai=aiReady();if(from==="idea"){if(!rcIdea()){toast(i18Str("Escribe antes de qué va el vídeo."));veEl("rc-idea")?.focus();return}if(!ai){aiNeed();return}}
+  const from=RC.from=rcFrom(),ai=aiReady();if(from==="idea"){if(!rcIdea()){toast(i18Str("Escribe antes de qué va el vídeo."));veEl("rc-idea")?.focus();return}}
   if(VE.playing)vePause();const run=++RC.run,live=()=>{if(run!==RC.run)throw{stop:1}};RC.ver=more?RC.ver+1:0;RC.busy=1;RC.err="";DX.stop=0;VE.aiBusy="rec";RC.msg=i18Str("Escuchando lo que se dice…");rcRender();veRenderAI();
   try{
     let L=[];if(from==="voz"){const tick=setInterval(()=>rcSay(DX.msg||RC.msg),300);try{await dxHear()}finally{clearInterval(tick)}live()}
     if(dxVoiced().length)L=dxLine();if(from==="voz"&&L.reduce((a,q)=>a+q.w.length,0)<4)throw{rc:"No he oído voz en este vídeo. Elige «De la idea» y cuéntame de qué va."};
     for(const id of new Set(VE.clips.map(c=>c.src))){await dxLook(id);live()}
-    const sig=rcSig();rcSay(i18Str("Escribiendo los textos…"));const A=rcClean(from==="idea"?await rcIdeaAI(L):ai?await rcVoiceAI(L):rcLocal(L));live();
+    const sig=rcSig();rcSay(i18Str("Escribiendo los textos…"));const A=rcClean(from==="idea"?ai?await rcIdeaAI(L):await iaIdeaTexts():ai?await rcVoiceAI(L):rcLocal(L));live();
     if(sig!==rcSig())throw{rc:"El vídeo ha cambiado mientras pensaba. Vuelve a pulsar."};if(!A.length)throw{code:"invalid_json"};
     RC.L=A;RC.sig=sig;RC.ai=ai?1:0;
   }catch(e){if(run!==RC.run)return;if(!e?.stop){console.warn("textos",e);RC.err=e?.rc?i18Str(e.rc):e?.vz?i18Str(e.vz):aiErr(e)}}
@@ -83,7 +83,7 @@ function rcRender(){
   <div class="sx-seg rc-seg">${seg("voz","De lo que se dice")}${seg("idea","De la idea")}</div>
   <label class="vf"><span>${i18Str(f==="idea"?"¿De qué va el vídeo?":"Contexto (opcional)")}</span><textarea id="rc-idea" rows="${f==="idea"?4:2}" placeholder="${esc(i18Str("Ej.: enseñamos la nueva terraza del restaurante, tono cercano, abre el viernes"))}">${esc(rcIdea())}</textarea></label>
   <button class="btn pri dx-go" data-a="ve" data-k="${L.length?"rcMore":"rcRun"}" ${off||(has?"":"disabled")}>✨ ${i18Str(L.length?"Dame otras ideas":"Recomendar textos")}</button>
-  <p class="note" style="margin:0 0 10px">${ai?i18Str(f==="idea"?"Se envían a tu IA la idea y fotogramas del vídeo.":"Se envía a tu IA lo que se dice, no el vídeo."):f==="idea"?`${i18Str("Escribir a partir de la idea necesita tu clave de IA.")} <button class="btn sm ghost" data-a="ai">${i18Str("Poner mi clave de IA")}</button>`:`${i18Str("Sin clave de IA uso frases y cifras que se dicen, tal cual. Con tu clave, la IA las redacta.")} <button class="btn sm ghost" data-a="ai">${i18Str("Poner mi clave de IA")}</button>`}</p>
+  <p class="note" style="margin:0 0 10px">${i18Str(ai?f==="idea"?"Se envían a tu IA la idea y fotogramas del vídeo.":"Se envía a tu IA lo que se dice, no el vídeo.":f==="idea"?"Salen de lo que escribas, sin inventar nada. No se envía nada fuera.":"Salen de frases y cifras que se dicen en el vídeo. No se envía nada fuera.")}</p>
   ${RC.err?`<p class="note" role="alert" style="color:var(--bad)">${esc(RC.err)}</p>`:""}
   ${L.length?`<h3>${i18Str("Mis propuestas")}</h3>${old?`<p class="note" role="status">${i18Str("Has cambiado los cortes del vídeo: los segundos ya no coinciden. Pide otras ideas.")}</p>`:""}
   <div class="rc-list">${L.map((x,i)=>{const on=rcOn(x);return`<div class="rc-r${on?" on":""}"><div class="rc-h"><button class="btn sm ghost" data-a="ve" data-k="rcSee" data-i="${i}" aria-label="${esc(i18Str("Ver ese momento"))}" data-noi18n>${fmtT(x.t)}</button><span><b>${i18Str(RCR[x.role])}</b>${x.why?`<small>${esc(x.why)}</small>`:""}</span><button class="btn sm${on?"":" pri"}" data-a="ve" data-k="rcTog" data-i="${i}" ${off||(old&&!on?"disabled":"")}>${i18Str(on?"Quitar":"Añadir")}</button></div><textarea rows="2" data-rc="${i}" aria-label="${esc(i18Str("Texto en pantalla"))}" data-noi18n>${esc(x.text)}</textarea></div>`}).join("")}</div>
