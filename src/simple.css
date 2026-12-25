@@ -87,7 +87,7 @@ body.sx-ed .ved-v .ve-stage{padding-top:84px}
   .ve-tr :is([data-k=back],[data-k=fwd]){display:none}#sx-cut .btn{padding:0 10px}
   .ved-b :is(input:not([type=range],[type=color],[type=checkbox]),select,textarea),.sx-det :is(textarea,select){font-size:16px}.ved-b :is(.vchip,.btn){min-height:44px}.ved-b .vf input[type=range]{height:32px}.ve-keys{display:none}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  body.sx-ed .crmbar,body.sx-ed .updbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  body.sx-ed .crmbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 }
 /* móvil tumbado: vídeo a un lado y el resto al otro */
 @media (max-height:500px) and (orientation:landscape){
