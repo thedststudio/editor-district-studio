@@ -34,9 +34,9 @@ function updPaint(){
   const k=updState();if(n?.dataset.st===k)return;
   if(!n){n=document.createElement("div");n.id="upd-bar";n.className="updbar";n.setAttribute("role","status");document.body.append(n)}
   n.dataset.st=k;
-  n.innerHTML=`<svg class="updi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="M10 9.2v4.3"/><circle class="dot" cx="10" cy="6.7" r=".85"/></svg>
+  n.innerHTML=`<svg class="updi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="M10 9v4.5"/><circle class="dot" cx="10" cy="6.7" r=".85"/></svg>
     <div><b data-noi18n>This app has a new version</b><span>${UPD_TXT[k]}</span><button class="updgo" data-upd="go" data-noi18n>Reload</button></div>
-    <button class="updx" data-upd="later" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg></button>`;
+    <button class="updx" data-upd="later" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.7 5.7l8.6 8.6M14.3 5.7l-8.6 8.6"/></svg></button>`;
 }
 /* veSave espera 700 ms antes de escribir; la lectura posterior espera a que acaben las escrituras pendientes */
 async function updFlush(){
