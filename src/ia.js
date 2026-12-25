@@ -199,12 +199,12 @@ function iaScriptSheet(d){
 /* hay navegadores en los que el traductor de Chrome no contesta nunca: no se espera más de «ms» */
 const iaMax=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error("sin respuesta")),ms)})]).finally(()=>clearTimeout(t))};
 const IAROM=["es","ca","fr","it","pt"];
-const iaSteps=(a,b)=>{const o=[];if(a!=="en")o.push([a==="es"?"Xenova/opus-mt-es-en":IAROM.includes(a)?"Xenova/opus-mt-ROMANCE-en":`Xenova/opus-mt-${a}-en`,""]);if(b!=="en")o.push(b==="es"?["Xenova/opus-mt-en-es",""]:IAROM.includes(b)?["Xenova/opus-mt-en-ROMANCE",`>>${b}<< `]:[`Xenova/opus-mt-en-${b}`,""]);return o};
+const iaSteps=(a,b)=>{const o=[];if(a!=="en")o.push([a==="es"?"Xenova/opus-mt-es-en":IAROM.includes(a)?"Xenova/opus-mt-ROMANCE-en":`Xenova/opus-mt-${a}-en`,""]);if(b!=="en")o.push(b==="es"?["Xenova/opus-mt-en-es",""]:IAROM.includes(b)?["Xenova/opus-mt-en-ROMANCE",`>>${b}<<`]:[`Xenova/opus-mt-en-${b}`,""]);return o};
 const IAT_SRC=`let T,P={};onmessage=async e=>{const m=e.data;try{
   if(!T){T=await import(m.tf);const w=T.env.backends.onnx.wasm;w.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;Object.assign(T.env,{useBrowserCache:true,allowLocalModels:false,allowRemoteModels:true})}
   let L=m.L,n=0;for(const [repo,pre] of m.steps){const fl={};
     if(!P[repo])P[repo]=await T.pipeline("translation",repo,{device:"wasm",dtype:"q8",progress_callback:p=>{if(p.status==="progress"&&p.total){fl[p.file]=[p.loaded,p.total];let a=0,b=0;for(const k in fl){a+=fl[k][0];b+=fl[k][1]}postMessage({k:"load",p:b?a/b:0})}}});
-    const o=[];for(const t of L){const r=await P[repo](pre+t,{max_new_tokens:200});o.push(r[0].translation_text);postMessage({k:"run",p:++n/(L.length*m.steps.length)})}L=o}
+    const o=[];for(const t of L){const q=P[repo];if(pre){/* el idioma de destino va como ficha propia: dentro del texto no lo reconoce */const id=q.tokenizer.get_vocab().get(pre),e=q.tokenizer(t);if(id==null)throw new Error("idioma "+pre);const v=BigInt64Array.from([BigInt(id),...e.input_ids.data]),d=[1,v.length],g=await q.model.generate({input_ids:new T.Tensor("int64",v,d),attention_mask:new T.Tensor("int64",new BigInt64Array(v.length).fill(1n),d),max_new_tokens:200});o.push(q.tokenizer.batch_decode(g,{skip_special_tokens:true})[0])}else o.push((await q(t,{max_new_tokens:200}))[0].translation_text);postMessage({k:"run",p:++n/(L.length*m.steps.length)})}L=o}
   postMessage({k:"done",L})}catch(x){postMessage({k:"err",m:String(x&&x.message||x)})}}`;
 let iaTW=null,iaTI=0;
 async function iaTranslate(L,from,to,say){
