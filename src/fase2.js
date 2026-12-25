@@ -124,11 +124,11 @@ veRenderAud=function(){veRenderAud0();const b=veEl("ve-auds");if(!b)return;const
 
 /* ---------- 4. Traducir subtítulos ---------- */
 const X2L=[["en","English"],["es","Español"],["ca","Català"],["fr","Français"],["it","Italiano"],["pt","Português"],["de","Deutsch"],["ar","العربية"]];
-async function x2Translate(){
-  const u=VE.subs;if(!u?.segs.length)return;const lg=veEl("x2-tl")?.value||"en",name=X2L.find(x=>x[0]===lg)?.[1]||lg;
+async function x2Translate(to){
+  const u=VE.subs;if(!u?.segs.length)return;const lg=to||veEl("x2-tl")?.value||"en",name=X2L.find(x=>x[0]===lg)?.[1]||lg;
   const S=u.segs.filter(g=>g.w.length),src=S.map(vzTxt);x2TSay(i18Str("Traduciendo…"));
   try{
-    const out=[];for(let i=0;i<src.length;i+=60){const part=src.slice(i,i+60);
+    const out=[];if(!aiReady())out.push(...await iaTranslate(src,u.tl||vzLang(),lg,x2TSay));else for(let i=0;i<src.length;i+=60){const part=src.slice(i,i+60);
       const r=await sample.json(`Traduce estos subtítulos de un reel al idioma ${name}. Natural y corto, como hablaría un creador de contenido. Mantén el mismo número de elementos y el mismo orden; no juntes ni partas frases. Subtítulos: ${JSON.stringify(part)}. Devuelve JSON {"t":["..."]}.`);
       const t=Array.isArray(r?.t)?r.t.map(String):[];if(t.length!==part.length)throw{x2:"La traducción no cuadra con los subtítulos. Prueba otra vez."};out.push(...t)}
     const snap=veStr();S.forEach((g,i)=>vzEdit(g,out[i],g.w));u.tl=lg;vePush(snap);veRenderAll();veSeek(VE.t);x2TSay(`${i18Str("Subtítulos traducidos a")} ${name}. ${i18Str("Si no te gusta, deshaz con ↶.")}`);
@@ -137,7 +137,7 @@ async function x2Translate(){
 const x2TSay=m=>{X2.trMsg=m;const e=veEl("x2-tmsg");if(e)e.textContent=m};
 const vzRender2=vzRender;
 vzRender=function(){vzRender2();const u=VE.subs,b=veEl("ve-subs");if(!u||!b||VZ.job||!u.segs.length)return;const d=document.createElement("div");
-  d.innerHTML=`<h3>Traducir</h3><div class="row"><select id="x2-tl" aria-label="${esc(i18Str("Idioma"))}" style="flex:1 1 140px;width:auto;min-width:0">${X2L.map(([k,l])=>`<option value="${k}" ${k===(u.tl==="en"?"es":"en")?"selected":""}>${l}</option>`).join("")}</select><button class="btn sm ai" data-a="ve" data-k="x2Tr">Traducir subtítulos</button></div><p class="note" id="x2-tmsg" role="status" style="margin:6px 0 0">${esc(X2.trMsg||i18Str("Usa tu IA (Gemini o Claude). Los tiempos de cada frase se mantienen."))}</p>`;
+  d.innerHTML=`<h3>Traducir</h3><div class="row"><select id="x2-tl" aria-label="${esc(i18Str("Idioma"))}" style="flex:1 1 140px;width:auto;min-width:0">${X2L.map(([k,l])=>`<option value="${k}" ${k===(u.tl==="en"?"es":"en")?"selected":""}>${l}</option>`).join("")}</select><button class="btn sm ai" data-a="ve" data-k="x2Tr">Traducir subtítulos</button></div><p class="note" id="x2-tmsg" role="status" style="margin:6px 0 0">${esc(X2.trMsg||i18Str("Se traduce en tu ordenador, sin enviar nada. La primera vez descarga el traductor y tarda más. Los tiempos de cada frase se mantienen."))}</p>`;
   const m=b.querySelector(".vz-more");m?b.insertBefore(d,m):b.append(d)};
 
 /* ---------- acciones y pestañas ---------- */

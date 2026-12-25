@@ -12,7 +12,7 @@ Object.entries({
   "Editor actualizado":["Editor actualitzat","Editor updated"]
 }).forEach(([k,v])=>{I18N[k]=v});
 
-const updBusy=()=>!!(VE.exporting||VE.aiBusy||VE.restoring||VZ.job||VRF.job);
+const updBusy=()=>!!(VE.exporting||VE.aiBusy||IA.busy||DX.busy||VXST.busy||VE.restoring||VZ.job||VRF.job);
 
 const UPD_TXT={
   ok:"Tu proyecto se guarda antes de recargar.",

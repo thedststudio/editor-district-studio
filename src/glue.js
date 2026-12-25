@@ -1,6 +1,6 @@
 /* Editor · The District Studio
    Pegamento entre el editor copiado del CRM (editor.js) y esta app independiente:
-   marcas guardadas en el navegador, IA con clave propia (Gemini gratis o Claude), descargas y arranque. */
+   marcas guardadas en el navegador, IA con clave propia si alguien la pone (la de la app, sin clave, está en ia.js), descargas y arranque. */
 
 /* ---------- almacén local de marcas ---------- */
 const ED_BRANDS="ed-brands",ED_AI="ed-ai";
@@ -11,7 +11,7 @@ function edSetBrands(L){if(!edStore(ED_BRANDS,L))return false;S.clients=L;return
 const edId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- lo que el editor espera del CRM ---------- */
-async function saveDoc(col,id,data){toast("Esta app no tiene pipeline: descarga el vídeo y súbelo al CRM.");return false}
+async function saveDoc(col,id,data){if(data?.script){iaScriptSheet(data);return false}toast("Esta app no tiene pipeline: descarga el vídeo y súbelo al CRM.");return false}
 function postSheet(){}
 function renderChrome(){}
 function render(){veShow(true)}
@@ -65,56 +65,46 @@ async function aiClaude(c,prompt,imgs){
 sample={
   limits:()=>({images:true}),
   async json(prompt,opt={}){
-    if(!aiReady()){aiNeed();throw{code:"no_key"}}
+    if(!aiReady()){if(VE.aiBusy==="ref")return iaRef();throw{code:"sampling_disabled"}} /* el resto de botones sin clave no pasan por aquí */
     const imgs=(opt.images||[]).filter(b=>b instanceof Blob).slice(0,16);
-    return c.prov==="claude"?aiClaude(c,prompt,imgs):aiGemini(c,prompt,imgs);
+    const c=aiCfg();return c.prov==="claude"?aiClaude(c,prompt,imgs):aiGemini(c,prompt,imgs);
   }
 };
 const aiErrCRM=aiErr;
-aiErr=function(e){return({no_key:"Esto lo hace la IA y necesita tu clave. Puedes ponerla en «IA» (arriba) o seguir editando a mano.",bad_key:"La clave de la IA no es válida. Revísala en «IA».",model:"Ese modelo de IA no está disponible. Revisa el nombre en «IA».",http:"La IA no respondió. Prueba otra vez en un momento."})[e?.code]||aiErrCRM(e)};
+aiErr=function(e){return({bad_key:"La clave de la IA no es válida. Revísala o quítala en «Ajustes de IA»: la app funciona sin ella.",model:"Ese modelo de IA no está disponible. Revisa el nombre en «Ajustes de IA».",http:"La IA no respondió. Prueba otra vez en un momento."})[e?.code]||aiErrCRM(e)};
 
-function aiSheet(why){
-  const c=aiCfg();
+function aiSheet(){
+  const c=aiCfg(),own=aiReady();
   openSheet(`<div class="top"><div><div class="eyebrow">Ajustes</div><h2>IA del editor</h2></div><button class="btn ghost" data-a="close" aria-label="Cerrar">✕</button></div>
-  ${why?`<p class="note" style="color:var(--warn)">Para que la IA monte o cambie el vídeo, elige un servicio y pega tu clave. La clave se guarda solo en este navegador.</p>`:""}
-  <div class="f"><label for="ai-prov">Servicio</label><select id="ai-prov">
-    <option value="" ${c.prov?"":"selected"}>Sin IA (editar a mano)</option>
+  <p><b>${own?"Estás usando tu propia clave.":"La IA ya funciona. No tienes que poner ninguna clave."}</b></p>
+  <p class="note">${own?"Los textos, y a veces fotogramas, se envían al servicio que has elegido. Elige «Sin clave» y guarda para volver a la IA de la app.":"Montar, proponer ideas, escribir textos y ganchos, pedir cambios y traducir se hace en este aparato. No se envía nada de tus clientes fuera."}</p>
+  ${own?"":`<div class="f" id="ai-chrome" hidden><b>Mejorar los textos (opcional)</b><p class="note" id="ai-nano" role="status" style="margin:4px 0 8px"></p></div>`}
+  <details ${own?"open":""}><summary class="note">Usar mi propia clave (opcional)</summary>
+  <div class="f" style="margin-top:10px"><label for="ai-prov">Servicio</label><select id="ai-prov">
+    <option value="" ${c.prov?"":"selected"}>Sin clave (la IA de la app)</option>
     <option value="gemini" ${c.prov==="gemini"?"selected":""}>Gemini de Google: gratis</option>
     <option value="claude" ${c.prov==="claude"?"selected":""}>Claude de Anthropic: de pago por uso</option></select></div>
   <div class="f"><label for="ai-key">Clave (API key)</label><input id="ai-key" type="password" autocomplete="off" value="${esc(c.key)}" placeholder="Pega aquí la clave"></div>
   <div class="note" id="ai-help"></div>
-  <details><summary class="note">Opciones avanzadas</summary>
-    <div class="f"><label for="ai-gm">Modelo de Gemini</label><input id="ai-gm" value="${esc(c.gm)}"></div>
-    <div class="f"><label for="ai-cm">Modelo de Claude</label><input id="ai-cm" value="${esc(c.cm)}"></div></details>
+  <div class="f"><label for="ai-gm">Modelo de Gemini</label><input id="ai-gm" value="${esc(c.gm)}"></div>
+  <div class="f"><label for="ai-cm">Modelo de Claude</label><input id="ai-cm" value="${esc(c.cm)}"></div>
   <div class="row"><button class="btn pri" data-a="aiSave">Guardar</button><button class="btn" data-a="aiTest">Probar la clave</button></div>
-  <p class="note" id="ai-msg" role="status"></p>`);
+  <p class="note" id="ai-msg" role="status"></p></details>`);
   aiHelp();
+  if(!own)iaNanoSt().then(st=>{const b=document.getElementById("ai-chrome"),m=document.getElementById("ai-nano");if(!b||st==="unavailable")return;b.hidden=false;
+    m.textContent=st==="available"?"La IA de Chrome está activada en este ordenador: redacta los textos y ganchos.":"Este Chrome trae su propia IA, gratis y dentro del ordenador. Redacta mejor los textos. Ocupa varios GB y solo se descarga una vez.";
+    if(st!=="available"){const x=document.createElement("button");x.className="btn";x.textContent="Descargar y activar";x.onclick=()=>iaNanoGet(x);b.append(x)}});
 }
 function aiHelp(){
   const p=document.getElementById("ai-prov")?.value,h=document.getElementById("ai-help");if(!h)return;
   h.innerHTML=p==="gemini"?`Consigue la clave gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> con tu cuenta de Google. <b>Ojo:</b> en el nivel gratuito Google puede usar lo que envías (fotogramas y textos) para mejorar sus productos. No lo uses con material confidencial de clientes.`
    :p==="claude"?`Consigue la clave en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">la consola de Anthropic</a>. Se paga por uso, aparte del plan Pro de claude.ai. Anthropic no usa estos datos para entrenar.`
-   :`Sin IA puedes editar todo a mano: cortar, textos, subtítulos por voz, música y exportar.`;
+   :`Sin clave se usa la IA de la app, en este aparato.`;
 }
 function aiRead(){return{...aiCfg(),prov:document.getElementById("ai-prov").value,key:document.getElementById("ai-key").value.trim(),gm:document.getElementById("ai-gm").value.trim()||AI_DEF.gm,cm:document.getElementById("ai-cm").value.trim()||AI_DEF.cm}}
 
-/* ---------- IA opcional: sin clave se edita todo a mano; solo se avisa al pulsar un botón de IA ---------- */
+/* clave propia: solo si alguien la pone en Ajustes. Sin ella, la IA es la de ia.js */
 function aiReady(){const c=aiCfg();return!!(c.prov&&c.key)}
-const AI_BTNS=new Set(["plan","ai","use","change","refRun","refScript","refMake","vxHookAI","x2Tr"]);
-function aiNeed(){
-  openSheet(`<div class="top"><div><div class="eyebrow">${esc(i18Str("IA (opcional)"))}</div><h2>${esc(i18Str("Este botón usa la IA"))}</h2></div><button class="btn ghost" data-a="close" aria-label="Cerrar">✕</button></div>
-  <p>${esc(i18Str("Para editar no hace falta ninguna clave. Cortar, recortar, textos, subtítulos, música, stickers, efectos y exportar funcionan sin ella."))}</p>
-  <p class="note">${esc(i18Str("Solo lo que hace la IA por ti (montar el vídeo, proponer enfoques, escribir ganchos, traducir…) necesita una clave de Gemini (gratis) o de Claude. Se pone una sola vez y se guarda en este navegador."))}</p>
-  <div class="row"><button class="btn pri" data-a="aiManual">${esc(i18Str("Seguir editando a mano"))}</button><button class="btn" data-a="ai">${esc(i18Str("Poner mi clave de IA"))}</button></div>`);
-}
-const veActKey=veAct;
-veAct=function(k,el){if(AI_BTNS.has(k)&&!aiReady()){aiNeed();return}return veActKey(k,el)};
-const veRenderAIKey=veRenderAI;
-veRenderAI=function(){veRenderAIKey();const bt=veEl("ve-ai-bt");if(!bt||aiReady())return;
-  const d=document.createElement("p");d.className="note";d.style.cssText="flex-basis:100%;margin:4px 0 0";
-  d.innerHTML=`${esc(i18Str("La IA necesita una clave, pero no es obligatoria."))} <button class="btn sm ghost" data-a="ai">${esc(i18Str("Poner mi clave de IA"))}</button>`;
-  bt.append(d)};
-for(const [k,v] of Object.entries({"IA (opcional)":"AI (optional)","Este botón usa la IA":"This button uses AI","Para editar no hace falta ninguna clave. Cortar, recortar, textos, subtítulos, música, stickers, efectos y exportar funcionan sin ella.":"You don't need any key to edit. Cutting, trimming, text, subtitles, music, stickers, effects and export all work without it.","Solo lo que hace la IA por ti (montar el vídeo, proponer enfoques, escribir ganchos, traducir…) necesita una clave de Gemini (gratis) o de Claude. Se pone una sola vez y se guarda en este navegador.":"Only what AI does for you (editing the video, suggesting approaches, writing hooks, translating…) needs a Gemini (free) or Claude key. You set it once and it stays in this browser.","Seguir editando a mano":"Keep editing by hand","Poner mi clave de IA":"Add my AI key","La IA necesita una clave, pero no es obligatoria.":"AI needs a key, but it's optional.","Esto lo hace la IA y necesita tu clave. Puedes ponerla en «IA» (arriba) o seguir editando a mano.":"This is done by AI and needs your key. Add it under “IA” (top) or keep editing by hand."}))if(!I18N[k])I18N[k]=[k,v];
 
 /* ---------- marcas (clientes) ---------- */
 const BR_COLS=[["primary","Principal"],["secondary","Secundario"],["accent","Acento"],["dark","Oscuro"],["light","Claro"]];
@@ -192,8 +182,7 @@ document.addEventListener("click",async e=>{
     case "brImport":document.getElementById("br-file")?.click();return;
     case "brExport":downloads.save({filename:"marcas-editor-"+new Date().toISOString().slice(0,10)+".json",data:new Blob([JSON.stringify({app:"editor-district",clients:edBrands()},null,1)],{type:"application/json"})});return;
     case "ai":aiSheet();return;
-    case "aiManual":closeSheet();if(VE.step!==3&&veSrcs().length)veGo(3);return;
-    case "aiSave":{const c=aiRead();if(c.prov&&!c.key){toast("Pega la clave o elige «Sin IA».");return}if(edStore(ED_AI,c)){toast("Guardado");closeSheet()}return}
+    case "aiSave":{const c=aiRead();if(c.prov&&!c.key){toast("Pega la clave o elige «Sin clave».");return}if(edStore(ED_AI,c)){toast("Guardado");closeSheet();veRenderAll()}return}
     case "aiTest":{const c=aiRead(),m=document.getElementById("ai-msg");if(!c.prov||!c.key){m.textContent="Elige un servicio y pega la clave.";return}
       m.textContent="Probando…";el.disabled=true;
       try{const r=await(c.prov==="claude"?aiClaude:aiGemini)(c,'Responde exactamente con este JSON: {"ok":true}',[]);m.textContent=r?.ok?"La clave funciona.":"Responde, pero raro. Prueba a montar un vídeo."}

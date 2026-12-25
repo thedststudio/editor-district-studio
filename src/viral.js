@@ -283,10 +283,10 @@ async function vxHookAI(){
   const box=veEl("vx-hai");const said=VE.clips.map(c=>vzSaid(c.src)).join(" ").slice(0,2500);
   if(box)box.innerHTML=`<p class="note">${i18Str("Pensando ganchos…")}</p>`;
   try{
-    const r=await sample.json(`Eres editor de reels virales para una agencia de marketing. Escribe 6 ganchos de pantalla (máximo 8 palabras cada uno) en el idioma del vídeo para los primeros 3 segundos de este reel. Variedad: curiosidad, error, lista, resultado, polémica, directo. Nada de clickbait falso. Tema: ${VXST.tema||"(deducirlo de lo que se dice)"}${said?". Lo que se dice"+said:""}. Devuelve JSON: {"hooks":["..."]}`);
+    const r=!aiReady()?{hooks:await iaHooks()}:await sample.json(`Eres editor de reels virales para una agencia de marketing. Escribe 6 ganchos de pantalla (máximo 8 palabras cada uno) en el idioma del vídeo para los primeros 3 segundos de este reel. Variedad: curiosidad, error, lista, resultado, polémica, directo. Nada de clickbait falso. Tema: ${VXST.tema||"(deducirlo de lo que se dice)"}${said?". Lo que se dice"+said:""}. Devuelve JSON: {"hooks":["..."]}`);
     const L=(r?.hooks||[]).map(String).filter(Boolean).slice(0,8);
     if(box)box.innerHTML=L.length?`<div class="vchips">${L.map((h,i)=>vI.chip("vxHookT",esc(h),false,`data-i="${i}" data-noi18n`)).join("")}</div>`:"";VXST.ai=L;
-  }catch(e){if(box)box.innerHTML=`<p class="note" style="color:var(--bad)">${esc(typeof aiErr==="function"?aiErr(e):"La IA no respondió.")}</p>`}
+  }catch(e){if(box)box.innerHTML=`<p class="note" style="color:var(--bad)">${esc(e?.ia?i18Str(e.ia):aiErr(e))}</p>`}
 }
 /* vxAll (el modo viral) está en src/director.js */
 const veAct0=veAct;
