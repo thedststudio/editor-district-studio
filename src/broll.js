@@ -70,71 +70,71 @@ e/e0|StreamOfFlowingWater.webm|1080|56|water river nature
    La primera palabra inglesa es el tema; las demás también valen. */
 const BRD=`
 coffee,espresso|cafe,cafes,cafeteria*,espresso,capuchino*,cappuccino,barista*,cafete*
-tea|te verde,infusion*,tetera*
+tea,teapot|te verde,infusion*,tetera*
 breakfast|desayun*,esmorza*
-restaurant|restaurant*,bar,bares,terraza*,terrass*,comensal*
-chef,cooking|chef*,cociner*,cuiner*
+restaurant,dinner,table|restaurant*,bar,bares,terraza*,terrass*,comensal*
+chef,cooking,kitchen|chef*,cociner*,cuiner*
 cooking,kitchen|cocina,cocinas,cocinar,cocinamos,cocinando,cocinado,receta*,cuina,cuinar,recepta,receptes
 food,meal|comida*,comer,plato,platos,menu,menus,menjar,plat,plats,gastronom*,tapas,cena,cenar,sopar,dinar
 vegetable,salad|verdura*,hortaliza*,ensalada*,amanida*,vegetal*,vegan*,vegetarian*
 fruit|fruta*,fruites,fruita,manzana*,naranja*,fresas
-healthy food|saludable*,nutricion*,dieta*,nutricio*,dietista*
-bread,bakery|pan,panaderia*,horno*,pa,forn,fleca,masa madre
+healthy,salad,vegetables|saludable*,nutricion*,dieta*,nutricio*,dietista*
+bread,bakery,flour|pan,panaderia*,horno*,pa,forn,fleca,masa madre
 cake,dessert|pastel*,tarta*,postre*,pastis*,reposteria,pasteleria*,dulces,cupcake*
 chocolate|chocolat*,xocolat*,bombon*
-ice cream|helado*,helader*,gelat*
+ice cream,dessert|helado*,helader*,gelat*
 pizza|pizza*,pizzeria*
 hamburger,burger|hamburgues*,burger*
 barbecue,meat|carne,carnes,barbacoa*,brasa,parrilla*,carn
 fish,seafood|pescado*,marisco*,peix,sushi
-wine|vino,vinos,bodega*,vins,celler*,cava
-beer|cerveza*,cervesa,cerveses,cervecer*
+wine,vineyard|vino,vinos,bodega*,vins,celler*,cava
+beer,pub|cerveza*,cervesa,cerveses,cervecer*
 cocktail,drink|coctel*,copas,bebida*,sangria,beguda,begudes
 office|oficina*,despacho*,despatx*,coworking
 meeting,teamwork|reunion*,equipo,equipos,reunio,reunions,equip
-business|negocio*,empresa*,empresari*,negoci,negocis,emprend*,autonom*,startup*,pyme*
+business,office,meeting|negocio*,empresa*,empresari*,negoci,negocis,emprend*,autonom*,startup*,pyme*
 laptop,computer|ordenador*,portatil*,ordinador*,web,webs,software,digital*,online,pagina web
 smartphone,phone|movil,moviles,telefono*,telefon*,mobil,mobils,app,apps,whatsapp,llamada*,trucada*
-social media|instagram,tiktok,redes sociales,xarxes socials,publicaciones,reels,seguidores,contenido,contingut
-marketing|marketing,publicidad,publicitat,anuncio*,marca,marcas,branding,campana,campanas
+instagram,smartphone,social media|instagram,tiktok,redes sociales,xarxes socials,publicaciones,reels,seguidores,contenido,contingut
+marketing,startup,brainstorm,business|marketing,publicidad,publicitat,anuncio*,marca,marcas,branding,campana,campanas
 writing,notebook|escribir,escribe,libreta*,apuntes,escriure,planifica*,agenda,ideas,idea
-money|dinero,diners,precio,precios,ahorr*,estalvi*,factura*,pagar,euros,preu,preus,inversion*,impuesto*,banco,hipoteca*
-clock,time|tiempo,reloj*,hora,horas,minutos,temps,rellotge*,hores
+money,coins,cash,wallet|dinero,diners,precio,precios,ahorr*,estalvi*,factura*,pagar,euros,preu,preus,inversion*,impuesto*,banco,hipoteca*
+clock,watch,time|tiempo,reloj*,hora,horas,minutos,temps,rellotge*,hores
 calendar|calendario*,calendari*,fecha*
-contract,signing|contrato*,firma,firmar,contracte*,notari*,gestoria*,legal*
-lawyer,law|abogad*,advocat*,juridic*,justicia
+contract,signing,pen,paper|contrato*,firma,firmar,contracte*,notari*,gestoria*,legal*
+law,contract,signing,suit|abogad*,advocat*,juridic*,justicia
 house,home|casa,casas,hogar*,vivienda*,llar,cases,habitatge*
-real estate,house|inmobiliari*,immobiliari*,piso,pisos,alquiler*,lloguer*,apartamento*,pis
-interior,living room|interiorismo,decoracion*,decoracio*,salon,salones,mueble*,sofa,sofas,mobles,menjador
-bathroom|bano,banos,ducha*,lavabo*,dutxa*
+house,apartment,keys,home|inmobiliari*,immobiliari*,piso,pisos,alquiler*,lloguer*,apartamento*,pis
+living room,interior,sofa|interiorismo,decoracion*,decoracio*,salon,salones,mueble*,sofa,sofas,mobles,menjador
+bathroom,bathtub,shower|bano,banos,ducha*,lavabo*,dutxa*
 bedroom,bed|dormitorio*,cama,camas,dormir,habitacion*,habitacio*,llit*,colchon*
-construction,building|obra,obras,construccion*,construccio*,reforma*,albanil*,paleta*,arquitect*
+construction,crane,worker|obra,obras,construccion*,construccio*,reforma*,albanil*,paleta*,arquitect*
 tools,workshop|herramienta*,taller*,eines,eina,carpinter*,fusta,madera
-welding,factory|fabrica*,industria*,soldad*,metal*
-cleaning|limpieza*,limpiar,neteja*,netejar
-hairdresser,barber,hair|peluquer*,perruquer*,barber*,pelo,cabello*,cabell*,cabells,mechas,peinad*,corte de pelo
-beauty,makeup|maquillaje*,maquillatge*,belleza,bellesa,estetica*,cosmetic*,pestana*,labios
-nails,manicure|manicur*,pedicur*,ungles
-spa,massage|spa,masaj*,massatge*,relax*,bienestar,benestar
-skin,face|piel,facial*,crema*,pell
-perfume|perfum*,fragancia*,colonia
+factory,welding,machine|fabrica*,industria*,soldad*,metal*
+cleaning,window,soap|limpieza*,limpiar,neteja*,netejar
+hairdresser,barber,hairstyle,hair|peluquer*,perruquer*,barber*,pelo,cabello*,cabell*,cabells,mechas,peinad*,corte de pelo
+makeup,beauty,lipstick|maquillaje*,maquillatge*,belleza,bellesa,estetica*,cosmetic*,pestana*,labios
+manicure,nail polish,nails|manicur*,pedicur*,ungles
+spa,massage,relaxation,candle|spa,masaj*,massatge*,relax*,bienestar,benestar
+skin,cosmetics,face|piel,facial*,crema*,pell
+perfume,bottle,fragrance|perfum*,fragancia*,colonia
 fashion,clothes|moda*,ropa,ropas,vestido*,roba,vestit*,camiseta*,prenda*,outfit*,coleccion,look,looks,boutique*
 shoes|zapato*,zapatilla*,sabates,sabata,calzado,botas
-jewelry,ring|joya*,joyer*,joia,joies,anillo*,collar*,pendientes
-shopping,store|tienda*,compra,compras,botiga*,rebaja*,descuento*,oferta*,comercio*,mostrador,comprar,escaparate*
+jewelry,ring,necklace|joya*,joyer*,joia,joies,anillo*,collar*,pendientes
+shopping,store,shop|tienda*,compra,compras,botiga*,rebaja*,descuento*,oferta*,comercio*,mostrador,comprar,escaparate*
 gift,present|regal*
-package,box|paquete*,envio*,caja,cajas,enviament*,pedido*,embalaje*
-gym,fitness,workout|gimnas*,entren*,fitness,crossfit,musculo*,pesas,deporte*,deportist*,esport*
+package,box,delivery|paquete*,envio*,caja,cajas,enviament*,pedido*,embalaje*
+gym,fitness,workout,exercise|gimnas*,entren*,fitness,crossfit,musculo*,pesas,deporte*,deportist*,esport*
 running|correr,corredor*,running,maraton*
 yoga,meditation|yoga,pilates,meditacion*,meditar,ioga
 bicycle|bici*,ciclis*
 football,soccer|futbol*
 swimming,pool|piscina*,nadar,natacion*,natacio
 surf|surf*
-doctor,medical|medic*,doctor*,clinica*,salud,salut,hospital*,metge*,paciente*,pacient*,enfermer*
-dentist,teeth|dentista*,dental*,diente*,dents,sonrisa*,somriure*,ortodoncia*
-pharmacy,medicine|farmaci*,pastilla*,vitamina*
-psychology,sad|psicolog*,ansiedad*,ansietat*,estres*,terapia*,terapeut*
+doctor,hospital,medical|medic*,doctor*,clinica*,salud,salut,hospital*,metge*,paciente*,pacient*,enfermer*
+dentist,teeth,smile|dentista*,dental*,diente*,dents,sonrisa*,somriure*,ortodoncia*
+pills,medicine,pharmacy|farmaci*,pastilla*,vitamina*
+therapy,sad,alone,thinking|psicolog*,ansiedad*,ansietat*,estres*,terapia*,terapeut*
 baby|bebe,bebes,nado,nadons,embaraz*,maternidad
 children,kids|nino,ninos,nina,ninas,infantil*,nens,nena,nenes,hijo,hijos,hijas,fills
 family|familia*,padres,madre,padre,pares,mare
@@ -144,32 +144,32 @@ party,celebration|fiesta*,celebra*,cumpleanos,festa,festes,aniversari*,evento*,e
 music,concert|musica*,concierto*,concert*,cantante*,cancion*
 guitar|guitarra*
 dance,dancer|bailar,baile*,danza*,ballar,dansa*
-school,classroom|escuela*,colegio*,clase,clases,escola,escoles,curso,cursos,curs,formacion,alumn*
+school,classroom,student|escuela*,colegio*,clase,clases,escola,escoles,curso,cursos,curs,formacion,alumn*
 student,study|estudiant*,estudiar,estudio,estudios,examen*,universidad*,universitat*,academia*
 book,reading|libro*,leer,lectura*,llibre*,llegir,biblioteca*
-newspaper|periodico*,diario,noticia*,diari,diaris
-photography,camera|foto,fotos,fotograf*,camara*,camera*,grabar,rodaje*,gravar
+newspaper,magazine|periodico*,diario,noticia*,diari,diaris
+camera,photography|foto,fotos,fotograf*,camara*,camera*,grabar,rodaje*,gravar
 painting,art|arte,pintura*,pintar,cuadro*,artista*,art,quadre*
-pottery,craft|ceramic*,artesan*,barro,manualidad*,hecho a mano,fet a ma
-design|diseno*,disseny*,logo,logos,creativ*
-technology|tecnolog*,innovacion*,innovacio*,inteligencia artificial,robot*,intel·ligencia artificial
+pottery,craft,handmade|ceramic*,artesan*,barro,manualidad*,hecho a mano,fet a ma
+design,sketch,creative|diseno*,disseny*,logo,logos,creativ*
+technology,computer,code|tecnolog*,innovacion*,innovacio*,inteligencia artificial,robot*,intel·ligencia artificial
 car,driving|coche*,cotxe*,conducir,conductor*,vehiculo*,conduir,mecanic*
-motorcycle|moto,motos,motocicl*
+motorcycle,motorbike|moto,motos,motocicl*
 traffic,street|trafico,atasco*,transit
 street|calle*,carrer,carrers,acera*,plaza,plazas
 city|ciudad*,ciutat*,urban*,barrio*,barri
 skyline,building|edificio*,rascacielos,edifici*
 people,crowd|gente,personas,gent,persones,publico,clientes,clients,cliente,client
-barcelona|barcelona
-madrid|madrid
+barcelona,spain|barcelona
+madrid,spain|madrid
 paris|paris
 new-york,manhattan|nueva york,nova york
 travel|viaj*,viatj*,turis*,vacacion*,vacances,maleta*,destino*,escapada*
-hotel|hotel*,alojamiento*,allotjament*,hostal*
+hotel,bed,lobby|hotel*,alojamiento*,allotjament*,hostal*
 airplane,airport|avion*,aeropuerto*,vuelo*,avio,avions,aeroport*
 train|tren,trenes,trens,estacion,metro
 boat|barco*,vaixell*,velero*,yate*,puerto,port
-map|mapa*,ruta,rutas
+map,compass|mapa*,ruta,rutas
 beach|playa*,platja,platges
 sea,ocean|mar,mares,oceano*,olas,onades
 mountain|montana*,muntany*,senderis*,excursion*
@@ -193,9 +193,9 @@ christmas|navidad*,nadal*,reyes magos
 dog|perr*,gos,gossos,gossa,cachorro*,mascota*
 cat|gato*,gata*,gat,gats
 horse|caballo*,cavall*,hipic*
-farm|granja*,campo,agricul*,camp,pages*
-success,happy|exito*,feliz,felices,alegria,felic,felicos,resultado*,resultat*,contento*
-handshake|acuerdo*,trato,confianza,acord,confianca
+farm,field,tractor|granja*,campo,agricul*,camp,pages*
+success,happy,smile|exito*,feliz,felices,alegria,felic,felicos,resultado*,resultat*,contento*
+handshake,team,friends|acuerdo*,trato,confianza,acord,confianca
 `.trim().split("\n").map(l=>{const [q,w]=l.split("|");return{q:q.split(","),w:w.split(",")}});
 const brN=s=>String(s||"").toLowerCase().normalize("NFC").replace(/\buñas?(?![a-zñ])/g,"manicura").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
 const BRW=new Map(),BRP=[],BRE=new Map();
@@ -221,13 +221,12 @@ async function brAsk(w){
 }
 /* fotos de Unsplash (CC0) en Commons */
 const BRNO=/\b(nude|naked|topless|lingerie|bikini|cadaver|blood|gun|weapon|cigarette|smoking)\b/i;
-async function brPhotos(E,n){
-  const g=E.length>1?`(${E.map(e=>`"${e}"`).join(" OR ")})`:E[0].includes(" ")?`"${E[0]}"`:E[0];
-  const j=await brJson("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",formatversion:2,origin:"*",generator:"search",gsrnamespace:6,gsrlimit:Math.min(50,n*2+10),gsrsearch:`${g} filemime:image/jpeg haslicense:unrestricted insource:unsplash fileh:>1200`,prop:"imageinfo",iiprop:"url|size",iiurlwidth:330}));
+async function brPhotos(e,n,src){ /* una palabra por consulta: el buscador de Commons no junta bien varias con OR */
+  const j=await brJson("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",formatversion:2,origin:"*",generator:"search",gsrnamespace:6,gsrlimit:Math.min(50,n*2+10),gsrsearch:`${e} filemime:image/jpeg haslicense:unrestricted insource:${src||"unsplash"} fileh:>1200`,prop:"imageinfo",iiprop:"url|size",iiurlwidth:330}));
   if(j.error)throw new Error(j.error.code);
-  const W=E.flatMap(e=>brN(e).split(" ")),hit=t=>{const s=" "+brN(t)+" ";return W.some(w=>s.includes(" "+w))};
-  return(j.query?.pages||[]).filter(p=>p.imageinfo?.[0]?.thumburl&&!BRNO.test(p.title)).sort((a,b)=>hit(b.title)-hit(a.title)||a.index-b.index).map(p=>{const v=p.imageinfo[0],t=v.thumburl.split("?")[0],w=v.width,h=v.height,want=w>=h?3840:1920;
-    return{id:"cp"+p.pageid,dur:0,by:"Foto",hit:hit(p.title),w,h,img:t,url:w>want?t.replace("/330px-",`/${want}px-`):v.url.split("?")[0],page:v.descriptionurl}});
+  const W=brN(e).split(" ").map(w=>w.replace(/(ing|er|s)$/,"")),hit=t=>{const s=" "+brN(t)+" ";return W.every(w=>s.includes(" "+w))};
+  return(j.query?.pages||[]).filter(p=>p.imageinfo?.[0]?.thumburl&&!BRNO.test(p.title)).map(p=>{const v=p.imageinfo[0],t=v.thumburl.split("?")[0],w=v.width,h=v.height,want=w>=h?3840:1920;
+    return{id:"cp"+p.pageid,i:p.index,dur:0,by:"Foto",hit:hit(p.title),w,h,img:t,url:w>want?t.replace("/330px-",`/${want}px-`):v.url.split("?")[0],page:v.descriptionurl}}).sort((a,b)=>b.hit-a.hit||a.i-b.i);
 }
 async function brMore(E){ /* de reserva: fotos más pequeñas */
   const j=await brJson("https://api.openverse.org/v1/images/?"+new URLSearchParams({license:"cc0,pdm",source:"stocksnap,rawpixel",page_size:12,q:E[0]}));
@@ -237,9 +236,14 @@ async function brMore(E){ /* de reserva: fotos más pequeñas */
 async function brGet(E,n){
   const S=new Set(E.flatMap(e=>brPlain(brN(e))).flatMap(e=>[e,...e.split(" ")])),first=brPlain(brN(E[0])),tall=VE.aspect!=="16:9";
   const V=BRV.map((v,i)=>({v,i,k:v.tags.reduce((a,t,x)=>a+(first.includes(t)?3:S.has(t)?1:0)*(x<2?1.5:1),0)})).filter(x=>x.k).sort((a,b)=>b.k-a.k||a.i-b.i).map(x=>({...x.v,hit:x.k>=3})).slice(0,Math.ceil(n/2));
-  let F=[],bad=0;try{F=await brPhotos(E,n)}catch(e){console.warn("b-roll fotos",e);bad++}
-  if(F.length<6)try{F=[...F,...await brMore(E)]}catch(e){console.warn("b-roll reserva",e);bad++}
-  if(bad>1&&!V.length)throw{x2:"No se ha podido buscar ahora. Comprueba la conexión y prueba otra vez en un minuto."};
+  /* primero la palabra principal; las parecidas, solo si faltan. De reserva, las fotos CC0 de Pixabay y Pexels que hay en Commons y, al final, Openverse */
+  const F0=[],ids=new Set();let bad=0,good=0;const add=async p=>{try{for(const x of await p())if(!ids.has(x.id)){ids.add(x.id);F0.push(x)}good++}catch(e){console.warn("b-roll",e);bad++}};
+  for(const e of E.slice(0,4)){if(F0.filter(p=>p.hit).length>=8)break;await add(()=>brPhotos(e,n))}
+  if(F0.length<6)await add(()=>brPhotos(E[0],n,"pixabay"));
+  if(F0.length<6)await add(()=>brPhotos(E[0],n,"pexels"));
+  if(F0.length<4)await add(()=>brMore(E));
+  let F=[...F0.filter(p=>p.hit),...F0.filter(p=>!p.hit)];
+  if(bad&&!F.length&&!V.length)throw{x2:"No se ha podido buscar ahora. Comprueba la conexión y prueba otra vez en un minuto."};
   const ok=p=>p.w&&p.hit&&(p.h>p.w)===tall;F=[...F.filter(ok),...F.filter(p=>!ok(p))];
   return[...V,...F].slice(0,n);
 }
