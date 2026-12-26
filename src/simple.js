@@ -5,8 +5,8 @@
 const SX={open:false,force:0,all:0,last:"media",durAuto:false,foc:false};
 const SXI={media:"M4 5h16v14H4z M10 9l5 3-5 3z",text:"M5 6V5h14v1 M12 5v14 M9 19h6",subs:"M3 5h18v14H3z M7 14h4 M14 14h3 M7 10.5h2 M12 10.5h5",aud:"M9 18V6l10-2v12 M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",fx:"M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z",magic:"M4 20L15 9 M13 4v3 M20 11h-3 M18 5l-2 2 M8 5v2 M19 16v2",
   split:"M12 3v18 M8 7l-4 5 4 5 M16 7l4 5-4 5",spd:"M4 17a8.5 8.5 0 1 1 16 0 M12 15l4-5",vol:"M4 9v6h4l5 4V5L8 9z M17 9a4 4 0 0 1 0 6",mov:"M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3",fit:"M7 2v15h15 M2 7h15v15",col:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 3v18 M12 8h8 M12 13h9 M12 18h6",cut:"M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-5 4-7 8-7s8 2 8 7",trans:"M3 6h7v12H3z M14 6h7v12h-7z M10 12h4",dup:"M8 8h12v12H8z M4 16V4h12",del:"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",cutL:"M5 4v16 M19 12H9 M13 8l-4 4 4 4",cutR:"M19 4v16 M5 12h10 M11 8l4 4-4 4",key:"M12 3l8 9-8 9-8-9z",edit:"M4 20l1-5L16 4l4 4L9 19z",
-  undo:"M9 7l-5 5 5 5 M4 12h10a6 6 0 0 1 6 6",redo:"M15 7l5 5-5 5 M20 12H10a6 6 0 0 0-6 6",plus:"M12 5v14 M5 12h14",back:"M15 5l-7 7 7 7",ok:"M5 12l5 5 9-10",more:"M5 12h.01 M12 12h.01 M19 12h.01",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",phone:"M7 3h10v18H7z",eye:"M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",brand:"M12 3l8 5v8l-8 5-8-5V8z"};
-const sxI=(k,s=22)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==="more"?3:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${SXI[k]}"/></svg>`;
+  undo:"M9 7l-5 5 5 5 M4 12h10a6 6 0 0 1 6 6",redo:"M15 7l5 5-5 5 M20 12H10a6 6 0 0 0-6 6",plus:"M12 5v14 M5 12h14",back:"M15 5l-7 7 7 7",ok:"M5 12l5 5 9-10",more:"M5 12h.01 M12 12h.01 M19 12h.01",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",phone:"M7 3h10v18H7z",eye:"M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",brand:"M12 3l8 5v8l-8 5-8-5V8z",play:"M8 5l11 7-11 7z",pause:"M8 5v14 M16 5v14",prev:"M14 6l-6 6 6 6",next:"M10 6l6 6-6 6",minus:"M5 12h14",start:"M6 5v14 M18 6l-8 6 8 6"};
+const sxI=(k,s=22)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==="more"?2.6:1.5}" stroke-linecap="round" stroke-linejoin="round"><path d="${SXI[k]}"/></svg>`;
 /* grupos del menú: [clave, nombre, paneles que contiene] */
 const SXG=[["media","Medios",[["media","Tus clips"],["proj","Formato y logo"]]],["text","Texto",[["text","Mis textos"],["rec","Recomendados"]]],["subs","Subtítulos",[["subs","Subtítulos"]]],["aud","Sonido",[["aud","Sonido"]]],["fx","Efectos",[["fx","Animados"],["trans","Transiciones"],["stk","Stickers"]]],["magic","Mágico",[["raw","Del bruto"],["viral","Modo viral"],["ia","Pide un cambio"]]]];
 const SXT={edit:"Ajustes",out:"Exportar"};
@@ -45,7 +45,7 @@ function sxBuild(){
   const menu=mk("sx-tm",`<summary aria-label="Más opciones" title="Más opciones">${sxI("more")}</summary><div class="sx-pop"></div>`,"details"),pop=menu.lastElementChild,sp=document.createElement("span");
   const cut=mk("sx-cut","","span");cut.innerHTML=`<button class="btn sm" data-a="ve" data-k="split" title="S">${sxI("split",17)}<span>Dividir</span></button>`;
   sp.className="sx-sp";tr.prepend(cut,sp.cloneNode());
-  bt("start").textContent="⏮ Ir al inicio";pop.append(bt("start"),E("ve-safeb"),E("ve-snapb"),bt("zfit"),t.querySelector(".ve-keys"));
+  bt("start").textContent="Ir al inicio";for(const [k,ic] of [["back","prev"],["fwd","next"],["zout","minus"],["zin","plus"]])bt(k).innerHTML=sxI(ic,18);pop.append(bt("start"),E("ve-safeb"),E("ve-snapb"),bt("zfit"),t.querySelector(".ve-keys"));
   tr.append(sp,bt("zout"),bt("zin"),menu);bar.remove();
   /* cabecera */
   const top=document.querySelector(".edtop"),h=mk("sx-top",`<button class="sx-ib" data-a="ve" data-k="go" data-n="1" aria-label="Volver al inicio" title="Volver al inicio">${sxI("back")}</button><span class="sx-ib0" id="sx-save"></span><span class="sx-sp"></span><button class="sx-ib" data-a="ve" data-k="undo" aria-label="Deshacer" title="Deshacer">${sxI("undo")}</button><button class="sx-ib" data-a="ve" data-k="redo" aria-label="Rehacer" title="Rehacer">${sxI("redo")}</button><select id="sx-asp2" aria-label="Formato"></select><button class="sx-exp" data-a="ve" data-k="tab" data-i="out">Exportar</button>`);
@@ -87,9 +87,14 @@ function sxHome(){
   veEl("sx-new").hidden=!(L.length||VE.texts.length||VE.aud.length||VE.ref?.c);
 }
 
+/* iconos de línea en vez de símbolos y emojis: el editor pinta «▶» y varios botones empiezan por un emoji */
+veBtn=function(){const b=veEl("ve-play");if(b){b.innerHTML=sxI(VE.playing?"pause":"play",20);b.setAttribute("aria-label",i18Str(VE.playing?"Pausa":"Reproducir"))}};
+const SX_EMO=/^\s*(?:[\u2600-\u27BF✦]|\p{Extended_Pictographic})\uFE0F?\s+(?=\S)/u;
+function sxPlain(root){root.querySelectorAll(".btn").forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3&&n.data.trim());if(t&&SX_EMO.test(t.data))t.data=t.data.replace(SX_EMO,"")})}
+
 /* ---------- enganches ---------- */
 const sxInit0=veInit;
-veInit=function(root){sxInit0(root);sxBuild();veRenderAll()};
+veInit=function(root){sxInit0(root);sxBuild();veBtn();veRenderAll();sxPlain(root);new MutationObserver(()=>sxPlain(root)).observe(root,{childList:true,subtree:true,characterData:true})};
 const sxSteps0=veSteps;
 veSteps=function(){
   if(!SX.on)return sxSteps0();
