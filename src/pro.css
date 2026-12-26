@@ -1,0 +1,114 @@
+/* Aspecto minimalista de editor profesional. Solo cambia la forma: los colores y las letras son las de la marca (style.css).
+   Reglas: líneas finas en vez de cajas, esquinas de 4-6 px, sin sombras salvo en menús, y relleno oscuro solo en la acción principal. */
+:root{--r:6px}
+.edtop{height:calc(48px + env(safe-area-inset-top,0px))}
+.edtop .edact>.btn.ghost{font-weight:500}
+.edbrand img{width:22px;height:22px}.edbrand b{font-size:15px}
+.sx-ib,.edset>summary,#sx-tm>summary{border-radius:5px;width:36px;height:36px}
+.edset>div,.sx-pop{border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16)}.edset>div{top:42px}
+#sx-asp2{height:36px;font-weight:500;font-size:13px}
+.sx-exp{height:32px;padding:0 16px;border-radius:5px;font:600 13px/32px var(--body)}
+.sx-ib0{font-size:12px}
+
+/* botones, campos y etiquetas */
+#veRoot .btn{border-radius:5px;font-weight:500;background:transparent;border:1px solid var(--line)}
+#veRoot .btn:hover{filter:none;background:var(--sunk)}
+#veRoot .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#veRoot .btn.pri:hover{background:color-mix(in srgb,var(--accent) 88%,var(--bg))}
+#veRoot .btn.danger{color:var(--bad)}
+.vchip{border-radius:5px;font-weight:500}.vchip.on{font-weight:600}
+#veRoot :is(input:not([type=range],[type=color],[type=checkbox]),select,textarea){border-radius:5px}
+#veRoot #sx-idea textarea{border-radius:0}
+.ved :is(.crmbox,.dx-rep,.dx-card,.rc-go){background:transparent;border:1px solid var(--line);border-radius:6px}
+.ved :is(.dx-r,.rc-r,.fx-it,.x2-it){border-radius:5px}
+.ved .vx-list{gap:0}.ved .vx-list li{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:9px 0}.ved .vx-list li:last-child{border-bottom:0}.ved .vx-list b{font-weight:600}
+.ved .vx-score b{font-size:28px;font-weight:600}
+.fx-it span{font-weight:500}
+
+/* inicio */
+#sx-home{max-width:760px;padding-top:44px;gap:16px}
+#sx-home h1{font-size:30px}
+.sx-card{border-radius:8px;padding:20px}
+#sx-home .ve-drop{border:1px dashed var(--muted);border-radius:6px}#sx-home .ve-drop b{font-size:15px}
+.sx-cl,.sx-add{border-radius:5px}.sx-add{border:1px dashed var(--muted)}.sx-cl i{border-radius:3px;font-weight:500}
+#sx-idea textarea{font-size:17px}
+.sx-pill{height:36px;border-radius:5px;padding-left:10px}.sx-pill :is(select,button){height:34px;font-weight:500;font-size:13px}
+#sx-more>summary{font-weight:500;font-size:13px;min-height:36px;line-height:36px}
+#veRoot .btn.sx-main{height:44px;padding:0 20px;border-radius:5px;font-size:14px;font-weight:600}
+.sx-link{height:44px;line-height:44px;font-weight:500;font-size:14px;text-decoration-color:var(--line)}.sx-link:hover{text-decoration-color:currentColor}
+.sx-alt{gap:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.sx-altb{border:0;border-radius:0;background:transparent;min-height:60px}.sx-altb:hover{background:var(--sunk)}.sx-altb b{font-weight:600;font-size:14px}.sx-altb small{font-size:12px}
+.sx-alt>.sx-raw{border-bottom:1px solid var(--line)}#ve-ref:not(.full){border-left:1px solid var(--line)}#ve-ref.full{border-top:1px solid var(--line)}#ve-ref.full .vrb{border:0;border-radius:0}
+
+/* editor */
+body.sx-ed #veRoot{height:calc(100dvh - 48px - env(safe-area-inset-top,0px))}
+body.sx-ed .ved{grid-template-columns:72px 304px minmax(0,1fr)}
+.sx-b{border-radius:5px;font-weight:500;font-size:11px;gap:6px;color:var(--muted)}.sx-b:hover{background:none;color:var(--fg)}.sx-b.on{background:none;color:var(--fg);font-weight:600}
+.sx-b[data-k=del]:hover{color:var(--bad)}
+.sx-nav{padding:8px 0;gap:0}.sx-nav .sx-b{height:58px;min-width:0;width:100%;border-radius:0;position:relative}
+.sx-nav .sx-b.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:var(--accent)}
+.sx-nav .sx-b:focus-visible{outline-offset:-3px}
+#sx-ph{padding:12px 16px 0}.sx-pt{min-height:24px}.sx-pt h2{font:600 14px var(--body)}.sx-x{background:none}
+.sx-seg{gap:18px;margin:6px -16px 0;padding:0 16px;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+.sx-seg button{flex:none;min-height:36px;padding:0;border-radius:0;font-weight:500;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}.sx-seg button:hover{color:var(--fg)}
+.sx-seg .on{background:none;box-shadow:none;font-weight:600;border-bottom-color:var(--accent)}
+.ved .ved-b{padding:14px 16px 20px}
+.ved-b h3,.vpane h3{font-weight:600;font-size:12px;color:var(--fg);margin:18px 0 8px}
+#ve-insp .vh{font-weight:500}
+
+.ved .ved-v .ve-stage{padding:16px 16px 0;gap:0}
+body.sx-ed .ved-v .ve-stage{padding-top:72px}
+#ve-cv,#ve-ov,#zn-g{border-radius:0}#ve-ov.sel{box-shadow:inset 0 0 0 1px var(--amber)}
+.ve-tr{margin:12px -16px 0;width:calc(100% + 32px);box-sizing:border-box;height:44px;padding:0 10px;border-top:1px solid var(--line);background:var(--surface);gap:2px}
+#veRoot .ve-tr .btn{border:0;min-width:34px;min-height:34px;padding:0 8px}
+#veRoot .ve-tr #ve-play{width:38px;height:38px;border-radius:5px;background:transparent;color:var(--fg);padding:0}#veRoot .ve-tr #ve-play:hover{background:var(--sunk)}#ve-play svg path{fill:currentColor}
+.ve-time{font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+#veRoot .sx-pop .btn{border:0;font-size:13px;min-height:36px}
+
+/* opciones del clip: franja fija arriba del vídeo, no una tarjeta flotante */
+#sx-ctx{justify-self:stretch;justify-content:safe center;max-width:none;margin:0;padding:0 8px;gap:0;height:56px;border-radius:0;box-shadow:none;border-bottom:1px solid var(--line)}
+#sx-ctx .sx-b{height:55px;min-width:58px;padding:0 9px;border-radius:0}
+
+/* línea de tiempo */
+.ved .ved-t{padding:0 0 8px}.ved .ve-tlwrap{padding:0;border-radius:0}.ve-in{min-width:100%}
+.ve-ruler{height:24px}.ve-ruler .tk{border-left-color:var(--line);top:6px;font-family:var(--body);font-size:10px}
+.ve-trk{background:none;border-radius:0;border-bottom:1px solid var(--line)}.ve-trk+.ve-trk,.ve-ruler+.ve-trk{margin-top:0}
+.ve-lb{background:var(--surface);border-radius:0;border-right:1px solid var(--line);font-weight:500;font-size:11px;width:42px}
+.vb{border-width:1px;border-radius:3px;top:4px;bottom:4px;padding:2px 8px}
+.vb.vc{border-color:transparent}.vb.on{border-color:var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.vb .vn{font-weight:500}.vb.vc .vn,.vb.vc .vd{align-self:flex-start}.vb.vc .vd{display:none}
+.vb.vm{background:#6B6157}.vb.fxb{background:#8C836D}
+.vtr{width:18px;height:18px;top:18px;margin-left:2px;border-radius:3px;font:500 12px/16px var(--body)}
+.ve-ph{width:1px}.ve-ph:before{left:-4px;border-width:5px 4.5px}
+
+@media (max-width:1180px) and (min-width:861px){body.sx-ed .ved{grid-template-columns:68px 272px minmax(0,1fr)}}
+@media (max-width:860px),(max-height:500px){
+  /* en táctil los botones siguen siendo de 44 px aunque se vean ligeros */
+  .sx-ib,.edset>summary,#sx-tm>summary{width:44px;height:44px}.sx-exp{height:36px;line-height:36px}#sx-asp2{height:44px}
+  #sx-home{padding-top:24px}#sx-home h1{font-size:26px}.sx-card{padding:16px}.sx-pill{height:44px}.sx-pill :is(select,button){height:42px;font-size:14px}#veRoot .btn.sx-main{height:48px;font-size:15px}
+  #ve-ref:not(.full){border-left:0;border-top:1px solid var(--line)}
+  body.sx-ed .ved{grid-template-columns:minmax(0,1fr)}
+  .sx-nav,#sx-ctx{height:auto;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-bottom:0;justify-content:flex-start}
+  .sx-nav{justify-content:space-between}.sx-nav .sx-b{height:54px;width:auto}
+  .sx-nav .sx-b.on::before{left:25%;right:25%;top:-4px;bottom:auto;width:auto;height:2px}
+  #sx-ctx .sx-b{height:54px;min-width:70px}#sx-ctx .sx-un{background:var(--surface);border-right:1px solid var(--line)}
+  body.sx-ed .ved-v .ve-stage{padding:10px 10px 0}.ve-tr{margin:8px -10px 0;width:calc(100% + 20px);height:48px;padding:0 6px}
+  #veRoot .ve-tr .btn{min-width:42px;min-height:44px}#veRoot .ve-tr #ve-play{width:44px;height:44px}#veRoot .sx-pop .btn{min-height:44px}
+  .ved .ved-p{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}#sx-ph{padding:4px 6px 0 16px}.sx-seg{margin:0 -6px 0 -16px;gap:22px}.sx-seg button{min-height:44px;font-size:14px}
+  .ved .ved-t{padding:0 0 8px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .edtop{height:48px}body.sx-ed #veRoot{height:calc(100dvh - 48px)}
+  body.sx-ed .ved{grid-template-columns:minmax(0,42%) minmax(0,1fr)}.ved-v{border-right:1px solid var(--line)}#veRoot .ve-tr .btn{min-width:36px;padding:0 6px}
+}
+
+/* detalles */
+#veRoot .btn.on{background:var(--sunk);color:var(--fg);font-weight:600}
+.vb.vc,.vb.vo{flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:8px}.vb.vc .vn{min-width:0}.vb.vc .vd{display:block;flex:none;line-height:16px;font-family:var(--body)}
+.ved .fx-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.fx-it span{font-size:11px}
+.ved .ve-sr{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;margin:0;padding:12px 0;gap:10px}.ved .ve-sr img,.ved .ve-sr .ve-nt{border-radius:3px;width:44px;height:56px}
+.ved .ve-sr .btn{padding:4px 7px}
+.ved select{text-overflow:ellipsis}
+.ved [data-pane=subs]>h3:first-child,.ved [data-pane=aud]>h3:first-child{display:none}
+#veRoot .btn::before{content:none}
+.rc-seg{margin:6px 0 14px;padding:0}
