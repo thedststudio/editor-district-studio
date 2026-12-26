@@ -49,8 +49,8 @@ body.sx-ed .ved{grid-template-columns:72px 304px minmax(0,1fr)}
 .sx-nav .sx-b.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:var(--accent)}
 .sx-nav .sx-b:focus-visible{outline-offset:-3px}
 #sx-ph{padding:12px 16px 0}.sx-pt{min-height:24px}.sx-pt h2{font:600 14px var(--body)}.sx-x{background:none}
-.sx-seg{gap:18px;margin:6px -16px 0;padding:0 16px;border-radius:0;background:none;border-bottom:1px solid var(--line)}
-.sx-seg button{flex:none;min-height:36px;padding:0;border-radius:0;font-weight:500;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}.sx-seg button:hover{color:var(--fg)}
+.sx-seg{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative;gap:18px;margin:6px -16px 0;padding:0 16px;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+.sx-seg button{flex:none;min-height:36px;padding:0;border-radius:0;font-weight:500;font-size:13px;border-bottom:2px solid transparent}.sx-seg button:hover{color:var(--fg)}
 .sx-seg .on{background:none;box-shadow:none;font-weight:600;border-bottom-color:var(--accent)}
 .ved .ved-b{padding:14px 16px 20px}
 .ved-b h3,.vpane h3{font-weight:600;font-size:12px;color:var(--fg);margin:18px 0 8px}
@@ -94,7 +94,7 @@ body.sx-ed .ved-v .ve-stage{padding-top:72px}
   #sx-ctx .sx-b{height:54px;min-width:70px}#sx-ctx .sx-un{background:var(--surface);border-right:1px solid var(--line)}
   body.sx-ed .ved-v .ve-stage{padding:10px 10px 0}.ve-tr{margin:8px -10px 0;width:calc(100% + 20px);height:48px;padding:0 6px}
   #veRoot .ve-tr .btn{min-width:42px;min-height:44px}#veRoot .ve-tr #ve-play{width:44px;height:44px}#veRoot .sx-pop .btn{min-height:44px}
-  .ved .ved-p{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}#sx-ph{padding:4px 6px 0 16px}.sx-seg{margin:0 -6px 0 -16px;gap:22px}.sx-seg button{min-height:44px;font-size:14px}
+  .ved .ved-p{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}#sx-ph{padding:4px 6px 0 16px;min-width:0}.sx-seg{margin:0 -6px 0 -16px;gap:22px}.sx-seg button{min-height:44px;font-size:14px}
   .ved .ved-t{padding:0 0 8px}
 }
 @media (max-height:500px) and (orientation:landscape){

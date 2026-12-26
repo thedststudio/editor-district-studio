@@ -95,7 +95,7 @@ async function iaHooks(){
 
 /* ---------- 5. «Ver antes 3 ideas» ---------- */
 async function iaPlan(){
-  if(!iaCan())return;await VE.ready;const ids=veSrcs();if(!ids.length){toast(i18Str("Añade antes tus vídeos o fotos."));return}
+  if(!iaCan()){toast(iaWait());return}await VE.ready;const ids=veSrcs();if(!ids.length){toast(i18Str("Añade antes tus vídeos o fotos."));return}
   if(VE.playing)vePause();VE.aiBusy="plan";veRenderAI();
   try{
     await veHear();veAIst(i18Str("Pensando las ideas…"));
@@ -119,27 +119,41 @@ async function iaPlan(){
   }catch(e){console.warn("ideas",e);veAIst("");toast(i18Str("No se han podido pensar las ideas. Pulsa «Montar vídeo»."))}
   VE.aiBusy=false;veRenderAI();veSave();
 }
+/* qué está en marcha, para decirlo en vez de no hacer nada */
+const iaWait=()=>i18Str(VRF.job?"Estoy analizando el vídeo de referencia. Espera a que termine o cancélalo.":VE.exporting?"Se está exportando el vídeo. Espera a que termine.":VZ.job?"Se están creando los subtítulos. Espera a que termine.":VE.jobB?"Hay un efecto calculándose. Espera a que termine.":"Aún estoy con lo anterior. Espera a que termine o pulsa Cancelar.");
 const iaCan=()=>!(IA.busy||VE.aiBusy||DX.busy||VXST.busy||VE.exporting||VZ.job||VRF.job||VE.jobB);
 
 /* ---------- 6. «Montar vídeo» ---------- */
-async function iaMake(o={}){
-  if(!iaCan())return;await VE.ready;const ids=veSrcs();if(!ids.length){toast(i18Str("Añade antes tus vídeos o fotos."));return}
+/* «hazlo otra vez, diferente» sin voz: otros momentos de cada clip, en otro orden y con otro ritmo */
+function iaShuffle(v){
+  const H=dxHold(),G={};VE.clips.forEach(c=>(G[c.src]=G[c.src]||[]).push(c));const K=Object.values(G),o=[];
+  K.forEach(g=>{const s=VE.src[g[0].src];if(s.kind!=="v")return;g.forEach((c,i)=>{const d=c.outT-c.inT,free=s.dur-d;if(free>.3){c.inT=r2((c.inT+free*(.23*v+.07*i))%free);c.outT=r2(c.inT+d)}});g.sort((a,b)=>a.inT-b.inT)});
+  for(let i=0;K.some(g=>g.length);i++){const g=K[(i+v)%K.length];if(g.length)o.push(g.shift())}
+  const F=[[1.25,.75],[.8,1.2,1],[1.4,.8,.8]][v%3];o.forEach((c,i)=>{const s=VE.src[c.src],e=c.inT+(c.outT-c.inT)*F[i%F.length];c.outT=r2(s.kind==="v"?Math.min(e,s.dur):e)});
+  VE.clips=o;o[0].trans="none";dxDrop(H);
+}
+async function iaMake(o={}){ /* devuelve true si ha montado. Si hay vídeo de referencia, siempre se sigue */
+  if(!iaCan()||IA.pre){toast(iaWait());return false}IA.pre=1;let ids,go=true;
+  try{await VE.ready;ids=veSrcs();if(!ids.length){toast(i18Str("Añade antes tus vídeos o fotos."));return false}
+    if(VE.ref)go=await rfRead()}finally{IA.pre=0}
+  if(!go)return false;if(!iaCan()){toast(iaWait());return false}
   if(VE.playing)vePause();IA.busy=1;
-  const op=o.i!=null?VE.plan?.options[o.i]:null,x=op?.ia||{},id=iaIdea(),st=iaStyle(id.raw),snap=veStr(),h0=VE.hist.slice(),keep={dur:VE.dur,opt:{...DX.opt},vx:{ty:VXST.ty,amt:VXST.amt,tease:VXST.tease,ver:VXST.ver}},ref=o.ref&&VE.ref?.c?VE.ref:null,no=[],did=[];let ok=false,stop=false;
+  const op=o.i!=null?VE.plan?.options[o.i]:null,x=op?.ia||{},id=iaIdea(),st=iaStyle(id.raw),snap=veStr(),h0=VE.hist.slice(),keep={dur:VE.dur,opt:{...DX.opt},vx:{ty:VXST.ty,amt:VXST.amt,tease:VXST.tease,ver:VXST.ver}},ref=VE.ref?.c?VE.ref:null,no=[],did=[];let ok=false,stop=false;
   const back=()=>{VE.dur=keep.dur;DX.opt=keep.opt;Object.assign(VXST,keep.vx);IA.busy=0};
   try{
     /* siempre desde los clips enteros; lo que se puso a mano se queda */
     dxClear();VE.clips=ids.map(i=>veNewClip(i));VE.texts=VE.texts.filter(t=>!t.ia);VE.ov=VE.ov.filter(v=>!v.dxb&&!v.ia);VE.cov=null;VE.sel=null;
     if(VE.vlang==="none"){VE.vox={lang:vzLang(),src:Object.fromEntries(ids.map(i=>[i,[]]))}}
-    if(x.dur)VE.dur=String(x.dur);if(ref&&!VE.dur)VE.dur=String(Math.round(ref.dur));
+    if(x.dur)VE.dur=String(x.dur);
     const avg=ref?ref.dur/((ref.cuts?.length||0)+1):0;if(x.flat)DX.opt.ord=0;if(x.amt==="high"||avg&&avg<1.6)DX.opt.pace="0.28";
-    VXST.ty=x.ty||st.ty||(ref?iaRefTy(ref):"")||"auto";VXST.amt=x.amt||st.amt||(avg?avg<1.6?"high":avg>4?"low":"auto":"auto");VXST.tease=x.flat?0:1;VXST.ver=0;
+    VXST.ty=x.ty||st.ty||(ref?iaRefTy(ref):"")||"auto";VXST.amt=x.amt||st.amt||(avg?avg<1.6?"high":avg>4?"low":"auto":"auto");VXST.tease=x.flat?0:1;VXST.ver=o.ver||0;
     VE.step=3;VE.tab="raw";veGo(3);veRenderAll();veTab("raw");
     if(!await dxRun()){stop=true;throw{ia:DX.err||"No se ha podido terminar. No se ha cambiado nada."}}
-    const talk=dxVoiced().length>0;if(ref&&!talk){iaRefCut(ref);did.push(i18Str("con los cortes al ritmo del vídeo de referencia"))}
+    const talk=dxVoiced().length>0;if(ref&&!talk)iaRefCut(ref,o.ver);else if(!talk&&o.ver)iaShuffle(o.ver);
     if(talk&&Number(VE.dur)&&veTotal()>Number(VE.dur)*1.12)iaFit(Number(VE.dur));
     if(x.hook&&talk){const L=dxList().filter(q=>q.on).map(q=>q.p),p=L.find(q=>q.id===x.hook);if(p&&L[0]!==p){dxOrder([p,...L.filter(q=>q!==p)]);VXST.tease=0}}
     veRenderAll();veTab("viral");await vxAll();if(VXST.err){if(DX.stop){stop=true;throw{ia:VXST.err}}no.push(i18Str("El vídeo está cortado y ordenado, pero sin los efectos del modo viral."))}
+    if(ref){const T0=ids.reduce((a,i)=>a+(VE.src[i].kind==="i"?3:VE.src[i].dur),0),d=await rfApply(ref,talk);DX.rep=`${dxT(T0)} → ${dxT(veTotal())} · ${d.join(" · ")}`;if(!talk&&veTotal()<(Number(VE.dur)||ref.dur)*.85)no.push(i18Str("Tus clips dan para menos tiempo que la referencia: he acortado los planos en la misma proporción. Si añades más, vuelve a montar."))}
     /* textos */
     const wt=veWSub()&&!st.noSubs;if(!wt)vzHide();
     if(!talk&&!st.noText&&(id.topic||id.Q.length)){
@@ -156,18 +170,23 @@ async function iaMake(o={}){
     ok=true;
   }catch(e){if(!e?.ia)console.warn("montar",e);IA.msg=i18Str(e?.ia||"No se ha podido terminar. No se ha cambiado nada.")}
   VE.hist=h0;back();
-  if(!ok){veRestore(snap);if(!stop)DX.err=IA.msg;veTab("raw");dxRender();veRenderAI();veSave();return}
-  VE.pick=op?o.i:null;const ty=dxTyN(VXST.rep?.ty);veAIend(snap,`${i18Str("Montado")}${ty?` (${i18Str(ty).toLowerCase()})`:""}: ${[DX.rep.split(" · ").slice(0,4).join(", "),...did].filter(Boolean).join(", ")}`,no.join(" "),"");veSave();
+  if(!ok){veRestore(snap);if(!stop)DX.err=IA.msg;veTab("raw");dxRender();veRenderAI();veSave();return false}
+  VE.pick=op?o.i:null;const ty=dxTyN(VXST.rep?.ty);veAIend(snap,`${ref?`${i18Str("Montado como")} «${ref.name.replace(/\.[^.]+$/,"").slice(0,30)}»`:i18Str("Montado")+(ty?` (${i18Str(ty).toLowerCase()})`:"")}: ${[DX.rep.split(" · ").slice(0,4).join(", "),...did].filter(Boolean).join(", ")}`,no.join(" "),"");veSave();return true;
 }
 function iaAddText(text,at,dur,x){const T=veTotal(),t={id:veId("t"),text,start:r2(clamp(at,0,Math.max(0,T-.6))),x:50,y:VE.aspect==="9:16"?30:24,color:"#FFFFFF",bg:"",anim:"pop",ao:"fade",st:"#000000",sh:1,size:text.length<18?110:text.length<34?88:70,...x};t.dur=r2(Math.max(.6,Math.min(dur,T-t.start)));if(znOn())znText(t);VE.texts.push(t);return t}
 
 /* ---------- 7. Copiar el estilo de otro vídeo ---------- */
 function iaRefTy(r){const n=iaN((r.said||[]).map(x=>x[0]).join(" "));let b=.9,k="";for(const t in DXTX){const s=(n.match(DXTX[t])||[]).length/Math.max(2,Math.sqrt(n.split(" ").length/8));if(s>b){b=s;k=t}}return k}
-function iaRefCut(ref){ /* los planos duran lo mismo que los de la referencia */
-  const Ls=veRefLens(ref).filter(x=>x>.15),V=[...new Set(VE.clips.map(c=>c.src))],T=Number(VE.dur)||ref.dur,Q={},o=[];let t=0,i=0,j=0;V.forEach(id=>{Q[id]=0});
-  while(t<T-.2&&o.length<120){const d=clamp(Math.min(Ls[i++%Ls.length],T-t),.3,8);let hit=null;
-    for(let k=0;k<V.length&&!hit;k++){const id=V[(j+k)%V.length],s=VE.src[id];if(s.kind==="i"){if(Q[id]<1+Math.floor(o.length/V.length)){hit={src:id,a:0,b:d};Q[id]++}}else{const B=dxBest(id,Math.min(d,s.dur),8).filter(w=>!o.some(c=>c.src===id&&w.a<c.outT-.1&&w.b>c.inT+.1));if(B[0])hit=B[0]}if(hit)j=(j+k+1)%V.length}
-    if(!hit)break;o.push(veNewClip(hit.src,{inT:r2(hit.a),outT:r2(Math.min(hit.a+d,VE.src[hit.src].kind==="i"?hit.a+d:VE.src[hit.src].dur))}));t+=d}
+function iaRefCut(ref,ver){ /* los planos duran lo mismo que los de la referencia */
+  const Ls=veRefLens(ref).filter(x=>x>.15),V=[...new Set(VE.clips.map(c=>c.src))],T0=Number(VE.dur)||ref.dur;let o=[];
+  /* si no hay grabación para tanto, todos los planos se acortan igual: mejor su ritmo entero que solo sus primeros planos */
+  for(const f of [1,.85,.72,.6,.5,.4,.32]){
+    const T=T0*f,Q={},L=[];let t=0,i=0,j=ver||0;V.forEach(id=>{Q[id]=0});
+    while(t<T-.2&&L.length<120){const d=clamp(Math.min(Ls[i++%Ls.length]*f,T-t),.3,8);let hit=null;
+      for(let k=0;k<V.length&&!hit;k++){const id=V[(j+k)%V.length],s=VE.src[id];if(s.kind==="i"){if(Q[id]<1+Math.floor(L.length/V.length)){hit={src:id,a:0,b:d};Q[id]++}}else if(s.dur>=d*.95){const B=dxBest(id,Math.min(d,s.dur),40).filter(w=>!L.some(c=>c.src===id&&w.a<c.outT-.1&&w.b>c.inT+.1));if(B[0])hit=B[0]}if(hit)j=(j+k+1)%V.length}
+      if(!hit)break;L.push(veNewClip(hit.src,{inT:r2(hit.a),outT:r2(Math.min(hit.a+d,VE.src[hit.src].kind==="i"?hit.a+d:VE.src[hit.src].dur))}));t+=d}
+    if(L.length>o.length)o=L;if(t>=T-.2)break;
+  }
   if(o.length>1){const H=dxHold();VE.clips=o;dxDrop(H)}
 }
 async function iaRef(){ /* la ficha del vídeo de referencia, con lo que se mide de verdad */
@@ -322,7 +341,7 @@ const IAR=[
 const IAEX="Prueba con frases como «más rápido», «quita la música», «subtítulos más grandes», «que dure 20 segundos», «en blanco y negro», «quita el segundo clip» o «cambia \"hola\" por \"buenas\"».";
 function iaSplit(txt){ /* una petición puede llevar varias órdenes */
   const Q=[],t=String(txt).normalize("NFC").replace(/[«“"]([^«»“”"]{1,160})[»”"]/g,(m,q)=>{Q.push(q.trim());return`\u0001${Q.length-1}\u0002`});
-  return t.split(/[;\n]+|\.(?!\d)|,(?!\d)|\s+(?:y|i|and)\s+(?=(?:que|haz|pon|quit|sub[ei]|baj|cambi|anad|añad|met|borr|elimin|mas|más|sin|con|acort|aceler|corrig|traduc|dej|mu[eé]v|recort|el |la |los |las )[^\s]*)/i).map(s=>s.trim()).filter(Boolean)
+  return t.split(/[;\n]+|\.(?!\d)|,(?!\d)|\s+(?:y|i|and)\s+(?=(?:que|haz|pon|quit|sub[ei]|baj|cambi|anad|añad|met|borr|elimin|mas|más|sin|con|acort|aceler|corrig|traduc|dej|mu[eé]v|recort|cort|mezcl|altern|orden|mejor|empie|empez|acab|termin|us[ae]|rehaz|deshaz|monta|copia|alarg|reduc|pas[ae]|gir|ponl|quít|súb|cámb|más |menos |otra |el |la |los |las )[^\s]*)/i).map(s=>s.trim()).filter(Boolean)
     .map(raw=>({raw,n:iaN(raw.replace(/\u0001\d+\u0002/g," ")).replace(/\s+/g," ").trim(),Q:[...raw.matchAll(/\u0001(\d+)\u0002/g)].map(m=>Q[m[1]])})).filter(q=>q.n||q.Q.length);
 }
 const IASUB=/\b(subtitul\w*|textos?|titular|musica|voz|zooms?|transicion\w*|emojis?|logo)\b/;
@@ -342,7 +361,7 @@ function iaApply(txt,X){
   return{did,no,lost};
 }
 async function iaChange(){
-  const txt=(veEl("ve-ai-chg")?.value||VE.chg||"").trim();if(!iaCan())return;if(!txt){toast("Escribe qué quieres cambiar");veEl("ve-ai-chg")?.focus();return}
+  const txt=(veEl("ve-ai-chg")?.value||VE.chg||"").trim();if(!iaCan()){toast(iaWait());return}if(!txt){toast("Escribe qué quieres cambiar");veEl("ve-ai-chg")?.focus();return}
   if(VE.playing)vePause();IA.busy=1;VE.aiBusy="chg";veRenderAI();veAIst(i18Str("Aplicando el cambio…"));
   const snap=veStr(),h0=VE.hist.slice(),X=[],tab=VE.tab;let r={did:[],no:[],lost:[]};
   try{
@@ -369,7 +388,7 @@ veAct=function(k,el){
     case "use":iaMake({i:Number(el.dataset.i)});return;
     case "change":iaChange();return;
     case "refScript":iaScript();return;
-    case "refMake":if(!veSrcs().length){toast("Añade primero los clips que has grabado tú.");return}iaMake({ref:1});return;
+    case "refMake":if(!veSrcs().length){toast("Añade primero los clips que has grabado tú.");return}iaMake();return;
   }
   return veActIA(k,el);
 };
