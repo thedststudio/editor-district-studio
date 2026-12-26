@@ -92,8 +92,7 @@ IAR.unshift(
   [/\b(gancho|hook)\b/,q=>{if(q.Q.length)return"";if(q.off){const n=VE.texts.length;VE.texts=VE.texts.filter(t=>!t.ho);return n>VE.texts.length?"gancho quitado":"!no hay ningún gancho puesto"}q.X.push(async()=>{const H=await iaHooks().catch(e=>{if(e?.ia)return e.ia;throw e});if(typeof H==="string")return"!"+H;const t=VE.texts.find(t=>t.ho)||[...VE.texts].sort((a,b)=>a.start-b.start).find(t=>t.start<1.5&&!t.fxk),h=H.find(x=>!t||iaN(x)!==iaN(t.text.replace(/\n/g," ")))||H[0];if(t){t.text=h;delete t.hs;if(znOn())znText(t)}else iaAddText(h,0,2.6,{ho:1});return`gancho: «${h}»`});return" "}],
   [/\b(efectos?|animacion\w*)\b/,q=>{if(!q.off||/\b(sonido|sonoro)/.test(q.n))return"";const s=veStr();VE.clips.forEach(c=>{c.fx="none";delete c.fxA;delete c.dxf;c.efx="none";c.trans="none";delete c.td;delete c.dxtr;if(c.az){delete c.kf;delete c.az}delete c.mv;delete c.dxm});VE.texts=VE.texts.filter(t=>!t.fxk);VE.ov=VE.ov.filter(v=>!VE.src[v.src]?.stk);VE.aud=VE.aud.filter(a=>a.kind!=="sfx");return s===veStr()?"!no había efectos":"efectos quitados: filtros, zooms, transiciones, stickers y sonidos"}],
   [/\b(espejo|voltea\w*|invierte|refleja)\b/,q=>{const c=iaWhich(q.n);if(c===0)return"!no encuentro ese clip";(c?[c]:VE.clips).forEach(x=>{x.flip=!q.off&&!x.flip});return q.off?"sin efecto espejo":"imagen en espejo"}],
-  [/\bruido\b/,()=>"!no puedo limpiar el ruido de fondo todavía. Puedo bajar el sonido de los clips o quitar las pausas"],
-  [/\b(musica|cancion)\b/,q=>/\b(cambi\w+|otra|distinta|diferente)\b/.test(q.n)&&iaMus().length?"!la música la eliges tú: quita la que hay y añade otra en Sonido":""]
+  [/\bruido\b/,()=>"!no puedo limpiar el ruido de fondo todavía. Puedo bajar el sonido de los clips o quitar las pausas"]
 );
 /* lo que no va entre comillas pero se entiende igual */
 function cvPrep(t){
