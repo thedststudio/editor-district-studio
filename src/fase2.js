@@ -34,7 +34,8 @@ async function x2Fetch(v){
 async function x2Use(v,at,dur){ /* null si no se puede bajar o este navegador no lo abre */
   const f=await x2Fetch(v).catch(()=>null);if(!f)return null;
   const id=await veAddSrc(f,v.vid?"v":"i","B-roll "+(X2.on||X2.q||"").slice(0,30));if(!id)return null;
-  const o=x2AddOv(id,at??VE.t,dur||(v.vid?Math.min(4,VE.src[id].dur):3));if(!v.vid)brMove(o);return o;
+  const o=x2AddOv(id,at??VE.t,dur||(v.vid?Math.min(4,VE.src[id].dur):3));if(!v.vid)brMove(o);else{const L=o.outT-o.inT,a=r2((VE.src[id].dur-L)/3);if(a>.5){o.inT=a;o.outT=r2(a+L)}} /* no el arranque: suele ser lo más soso */
+  return o;
 }
 function x2RenderBroll(){
   let b=veEl("x2-broll");if(!b){const m=document.querySelector('#veRoot [data-pane="media"]');if(!m)return;b=document.createElement("div");b.id="x2-broll";b.style.margin="12px 0";const med=veEl("ve-med");med?m.insertBefore(b,med):m.append(b)}
@@ -71,7 +72,7 @@ async function x2Auto(){
     X2.on="";if(ask&&!n&&bad)throw bad;
     if(n){vePush(snap);VE.sel=null;veRenderAll();veSeek(M[0].t+.3)}
     x2Say(n?`${n} ${i18Str(n===1?"plano de b-roll añadido. Muévelo o bórralo en la línea de tiempo.":"planos de b-roll añadidos. Muévelos o bórralos en la línea de tiempo.")}`:i18Str("No se encontró B-roll para este vídeo."));
-  }catch(e){x2Say(i18Str(e?.x2||"No se pudo buscar B-roll."))}
+  }catch(e){console.warn("b-roll",e);x2Say(i18Str(e?.x2||"No se pudo buscar B-roll."))}
   finally{X2.busy=0}
 }
 
