@@ -66,7 +66,7 @@ async function x2Auto(){
     const seen=new Set(),got={};let ask=0,bad=null;
     for(let i=0;i<M.length;i++){const q=Q[i];if(!q)continue;const k=q.w||q.E[0];x2Say(`${i18Str("Buscando b-roll")} (${i+1}/${M.length})…`);ask++;
       if(!got[k])got[k]=await x2Search(q.w||k,14,q.E).catch(e=>{bad=e;return[]});
-      const R=got[k].filter(v=>!seen.has(v.id)).sort((a,b)=>!!b.hit-!!a.hit);
+      const R=got[k].filter(v=>v.hit&&!seen.has(v.id)); /* solo lo que seguro que es del tema */
       for(const v of R.slice(0,3)){seen.add(v.id);X2.on=k;const o=await x2Use(v,M[i].t,2.5);if(o){n++;break}}}
     X2.on="";if(ask&&!n&&bad)throw bad;
     if(n){vePush(snap);VE.sel=null;veRenderAll();veSeek(M[0].t+.3)}

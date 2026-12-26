@@ -132,7 +132,7 @@ football,soccer|futbol*
 swimming,pool|piscina*,nadar,natacion*,natacio
 surf|surf*
 doctor,hospital,stethoscope,medicine,laboratory|medic*,doctor*,clinica*,salud,salut,hospital*,metge*,paciente*,pacient*,enfermer*
-dentist,teeth,smile|dentista*,dental*,diente*,dents,sonrisa*,somriure*,ortodoncia*
+dentist,smile|dentista*,dental*,diente*,dents,sonrisa*,somriure*,ortodoncia*
 pills,medicine,pharmacy|farmaci*,pastilla*,vitamina*
 therapy,sad,alone,thinking|psicolog*,ansiedad*,ansietat*,estres*,terapia*,terapeut*
 baby|bebe,bebes,nado,nadons,embaraz*,maternidad
@@ -234,7 +234,7 @@ async function brMore(E){ /* de reserva: fotos más pequeñas */
 }
 /* E: palabras en inglés. Primero los vídeos y luego las fotos; las que ya tienen la forma del vídeo, antes */
 async function brGet(E,n){
-  const S=new Set(E.flatMap(e=>brPlain(brN(e))).flatMap(e=>[e,...e.split(" ")])),first=brPlain(brN(E[0])),tall=VE.aspect!=="16:9";
+  const S=new Set(E.slice(1,2).flatMap(e=>brPlain(brN(e)))),first=brPlain(brN(E[0])),tall=VE.aspect!=="16:9";
   const V=BRCLIPS.map((v,i)=>({v,i,k:v.tags.reduce((a,t,x)=>a+(first.includes(t)?3:S.has(t)?1:0)*(x<2?1.5:1),0)})).filter(x=>x.k).sort((a,b)=>b.k-a.k||a.i-b.i).map(x=>({...x.v,hit:x.k>=3})).slice(0,Math.ceil(n/2));
   /* primero la palabra principal; las parecidas, solo si faltan. De reserva, las fotos CC0 de Pixabay y Pexels que hay en Commons y, al final, Openverse */
   const F0=[],ids=new Set();let bad=0,g=0;const add=async p=>{g++;try{for(const x of await p()){const k=x.name?x.name+x.w+x.h:x.id; /* la misma foto a veces está subida dos veces */if(!ids.has(k)&&(x.hit||g===1)){ids.add(k);F0.push({...x,g})}}}catch(e){console.warn("b-roll",e);bad++}};
@@ -242,8 +242,8 @@ async function brGet(E,n){
   if(F0.length<6)await add(()=>brPhotos(E[0],n,"pixabay"));
   if(F0.length<6)await add(()=>brPhotos(E[0],n,"pexels"));
   if(F0.length<4)await add(()=>brMore(E));
-  /* lo que lleva la palabra en el título; lo demás, solo si hay poco */
-  const tit=F0.filter(p=>p.hit),shape=p=>p.w&&(p.h>p.w)===tall?0:1;let F=[...tit.sort((a,b)=>a.g-b.g||shape(a)-shape(b)),...(tit.length<8?F0.filter(p=>!p.hit).slice(0,6):[])];
+  /* lo que lleva la palabra en el título; lo demás, solo si no hay casi nada */
+  const tit=F0.filter(p=>p.hit),shape=p=>p.w&&(p.h>p.w)===tall?0:1;let F=[...tit.sort((a,b)=>a.g-b.g||shape(a)-shape(b)),...(tit.length<4?F0.filter(p=>!p.hit).slice(0,6):[])];
   if(bad&&!F.length&&!V.length)throw{x2:"No se ha podido buscar ahora. Comprueba la conexión y prueba otra vez en un minuto."};
   return[...V,...F].slice(0,n);
 }
