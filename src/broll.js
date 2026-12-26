@@ -1,9 +1,9 @@
 /* B-roll gratis sin clave (lo usa src/fase2.js). Todo es CC0 o dominio público: sirve para trabajos de clientes y no hay que citar a nadie.
-   - BRV: clips elegidos a mano de Wikimedia Commons. La búsqueda libre de vídeos de allí trae de todo (política, desnudos…), por eso no se usa.
+   - BRCLIPS: clips elegidos a mano de Wikimedia Commons. La búsqueda libre de vídeos de allí trae de todo (política, desnudos…), por eso no se usa.
    - Fotos que se ponen con movimiento de cámara: las de Unsplash de cuando eran CC0, guardadas en Commons, y de reserva StockSnap y Rawpixel por Openverse.
    A esas webs solo se les manda la palabra que se busca, nunca el vídeo ni lo que se dice en él.
    Para añadir un clip: "carpeta|Nombre_del_archivo|1080 (o 0 si se usa el original)|segundos|temas en inglés". */
-const BRV=`
+const BRCLIPS=`
 2/2a|Big_City_Life.webm|1080|14|street city people walking shopping crowd
 8/80|Nespresso_machine.ogv|1080|45|coffee espresso breakfast
 5/5c|Baking_cookies.ogv|1080|20|baking cookie oven dessert bakery kitchen
@@ -68,7 +68,7 @@ e/e0|StreamOfFlowingWater.webm|1080|56|water river nature
 
 /* De lo que se escribe o se dice (español, catalán) a lo que se busca (inglés): "búsqueda en inglés|palabras". Con * vale cualquier final.
    La primera palabra inglesa es el tema; las demás también valen. */
-const BRD=`
+const BRTEMAS=`
 coffee,espresso|cafe,cafes,cafeteria*,espresso,capuchino*,cappuccino,barista*,cafete*
 tea,teapot|te verde,infusion*,tetera*
 breakfast|desayun*,esmorza*
@@ -98,13 +98,13 @@ smartphone,phone|movil,moviles,telefono*,telefon*,mobil,mobils,app,apps,whatsapp
 instagram,smartphone,social media|instagram,tiktok,redes sociales,xarxes socials,publicaciones,reels,seguidores,contenido,contingut
 marketing,startup,brainstorm,business|marketing,publicidad,publicitat,anuncio*,marca,marcas,branding,campana,campanas
 writing,notebook|escribir,escribe,libreta*,apuntes,escriure,planifica*,agenda,ideas,idea
-money,coins,cash,wallet|dinero,diners,precio,precios,ahorr*,estalvi*,factura*,pagar,euros,preu,preus,inversion*,impuesto*,banco,hipoteca*
+money,dollar,coin,cash,wallet|dinero,diners,precio,precios,ahorr*,estalvi*,factura*,pagar,euros,preu,preus,inversion*,impuesto*,banco,hipoteca*
 clock,watch,time|tiempo,reloj*,hora,horas,minutos,temps,rellotge*,hores
 calendar|calendario*,calendari*,fecha*
-contract,signing,pen,paper|contrato*,firma,firmar,contracte*,notari*,gestoria*,legal*
-law,contract,signing,suit|abogad*,advocat*,juridic*,justicia
+contract,signing,pen,writing|contrato*,firma,firmar,contracte*,notari*,gestoria*,legal*
+lawyer,contract,suit,writing,handshake|abogad*,advocat*,juridic*,justicia
 house,home|casa,casas,hogar*,vivienda*,llar,cases,habitatge*
-house,apartment,keys,home|inmobiliari*,immobiliari*,piso,pisos,alquiler*,lloguer*,apartamento*,pis
+house,apartment,living room,kitchen|inmobiliari*,immobiliari*,piso,pisos,alquiler*,lloguer*,apartamento*,pis
 living room,interior,sofa|interiorismo,decoracion*,decoracio*,salon,salones,mueble*,sofa,sofas,mobles,menjador
 bathroom,bathtub,shower|bano,banos,ducha*,lavabo*,dutxa*
 bedroom,bed|dormitorio*,cama,camas,dormir,habitacion*,habitacio*,llit*,colchon*
@@ -114,8 +114,8 @@ factory,welding,machine|fabrica*,industria*,soldad*,metal*
 cleaning,window,soap|limpieza*,limpiar,neteja*,netejar
 hairdresser,barber,hairstyle,hair|peluquer*,perruquer*,barber*,pelo,cabello*,cabell*,cabells,mechas,peinad*,corte de pelo
 makeup,beauty,lipstick|maquillaje*,maquillatge*,belleza,bellesa,estetica*,cosmetic*,pestana*,labios
-manicure,nail polish,nails|manicur*,pedicur*,ungles
-spa,massage,relaxation,candle|spa,masaj*,massatge*,relax*,bienestar,benestar
+manicure,nail,hands|manicur*,pedicur*,ungles
+massage,spa,relaxing,candle|spa,masaj*,massatge*,relax*,bienestar,benestar
 skin,cosmetics,face|piel,facial*,crema*,pell
 perfume,bottle,fragrance|perfum*,fragancia*,colonia
 fashion,clothes|moda*,ropa,ropas,vestido*,roba,vestit*,camiseta*,prenda*,outfit*,coleccion,look,looks,boutique*
@@ -131,7 +131,7 @@ bicycle|bici*,ciclis*
 football,soccer|futbol*
 swimming,pool|piscina*,nadar,natacion*,natacio
 surf|surf*
-doctor,hospital,medical|medic*,doctor*,clinica*,salud,salut,hospital*,metge*,paciente*,pacient*,enfermer*
+doctor,hospital,stethoscope,medicine,laboratory|medic*,doctor*,clinica*,salud,salut,hospital*,metge*,paciente*,pacient*,enfermer*
 dentist,teeth,smile|dentista*,dental*,diente*,dents,sonrisa*,somriure*,ortodoncia*
 pills,medicine,pharmacy|farmaci*,pastilla*,vitamina*
 therapy,sad,alone,thinking|psicolog*,ansiedad*,ansietat*,estres*,terapia*,terapeut*
@@ -199,14 +199,14 @@ handshake,team,friends|acuerdo*,trato,confianza,acord,confianca
 `.trim().split("\n").map(l=>{const [q,w]=l.split("|");return{q:q.split(","),w:w.split(",")}});
 const brN=s=>String(s||"").toLowerCase().normalize("NFC").replace(/\buñas?(?![a-zñ])/g,"manicura").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
 const BRW=new Map(),BRP=[],BRE=new Map();
-BRD.forEach((c,i)=>{c.w.forEach(w=>{w=w.trim();const s=w.endsWith("*"),k=brN(w);if(s)BRP.push([k,i]);else if(!BRW.has(k))BRW.set(k,i)});c.q.forEach(e=>{if(!BRE.has(e))BRE.set(e,i)})});
+BRTEMAS.forEach((c,i)=>{c.w.forEach(w=>{w=w.trim();const s=w.endsWith("*"),k=brN(w);if(s)BRP.push([k,i]);else if(!BRW.has(k))BRW.set(k,i)});c.q.forEach(e=>{if(!BRE.has(e))BRE.set(e,i)})});
 BRP.sort((a,b)=>b[0].length-a[0].length);
 /* temas de los que habla un texto, en orden y sin repetir */
 function brTopics(txt){
   const T=brN(txt).split(" "),o=[];
   for(let i=0;i<T.length;i++){let k,n=0;for(const j of[3,2,1]){const s=T.slice(i,i+j).join(" ");if(i+j<=T.length&&BRW.has(s)){k=BRW.get(s);n=j;break}}
     if(k==null){const p=BRP.find(p=>p[0].length>2&&(p[0].includes(" ")?T.slice(i).join(" "):T[i]).startsWith(p[0]));if(p)k=p[1]}
-    if(k!=null&&!o.includes(BRD[k]))o.push(BRD[k]);if(n)i+=n-1}
+    if(k!=null&&!o.includes(BRTEMAS[k]))o.push(BRTEMAS[k]);if(n)i+=n-1}
   return o;
 }
 async function brJson(u){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error("http "+r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -224,9 +224,9 @@ const BRNO=/\b(nude|naked|topless|lingerie|bikini|cadaver|blood|gun|weapon|cigar
 async function brPhotos(e,n,src){ /* una palabra por consulta: el buscador de Commons no junta bien varias con OR */
   const j=await brJson("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",formatversion:2,origin:"*",generator:"search",gsrnamespace:6,gsrlimit:Math.min(50,n*2+10),gsrsearch:`${e} filemime:image/jpeg haslicense:unrestricted insource:${src||"unsplash"} fileh:>1200`,prop:"imageinfo",iiprop:"url|size",iiurlwidth:330}));
   if(j.error)throw new Error(j.error.code);
-  const W=brN(e).split(" ").map(w=>w.replace(/(ing|er|s)$/,"")),hit=t=>{const s=" "+brN(t)+" ";return W.every(w=>s.includes(" "+w))};
+  const W=brN(e).split(" ").map(w=>new RegExp(`\\b${w.replace(/([^s])s$/,"$1")}(s|es|ing|ed|er|ers)?\\b`)),hit=t=>W.every(r=>r.test(brN(t)));
   return(j.query?.pages||[]).filter(p=>p.imageinfo?.[0]?.thumburl&&!BRNO.test(p.title)).map(p=>{const v=p.imageinfo[0],t=v.thumburl.split("?")[0],w=v.width,h=v.height,want=w>=h?3840:1920;
-    return{id:"cp"+p.pageid,i:p.index,dur:0,by:"Foto",hit:hit(p.title),w,h,img:t,url:w>want?t.replace("/330px-",`/${want}px-`):v.url.split("?")[0],page:v.descriptionurl}}).sort((a,b)=>b.hit-a.hit||a.i-b.i);
+    return{id:"cp"+p.pageid,name:brN(p.title).replace(/\d+|jpe?g|unsplash/g,"").trim(),i:p.index,dur:0,by:"Foto",hit:hit(p.title),w,h,img:t,url:w>want?t.replace("/330px-",`/${want}px-`):v.url.split("?")[0],page:v.descriptionurl}}).sort((a,b)=>b.hit-a.hit||a.i-b.i);
 }
 async function brMore(E){ /* de reserva: fotos más pequeñas */
   const j=await brJson("https://api.openverse.org/v1/images/?"+new URLSearchParams({license:"cc0,pdm",source:"stocksnap,rawpixel",page_size:12,q:E[0]}));
@@ -235,23 +235,23 @@ async function brMore(E){ /* de reserva: fotos más pequeñas */
 /* E: palabras en inglés. Primero los vídeos y luego las fotos; las que ya tienen la forma del vídeo, antes */
 async function brGet(E,n){
   const S=new Set(E.flatMap(e=>brPlain(brN(e))).flatMap(e=>[e,...e.split(" ")])),first=brPlain(brN(E[0])),tall=VE.aspect!=="16:9";
-  const V=BRV.map((v,i)=>({v,i,k:v.tags.reduce((a,t,x)=>a+(first.includes(t)?3:S.has(t)?1:0)*(x<2?1.5:1),0)})).filter(x=>x.k).sort((a,b)=>b.k-a.k||a.i-b.i).map(x=>({...x.v,hit:x.k>=3})).slice(0,Math.ceil(n/2));
+  const V=BRCLIPS.map((v,i)=>({v,i,k:v.tags.reduce((a,t,x)=>a+(first.includes(t)?3:S.has(t)?1:0)*(x<2?1.5:1),0)})).filter(x=>x.k).sort((a,b)=>b.k-a.k||a.i-b.i).map(x=>({...x.v,hit:x.k>=3})).slice(0,Math.ceil(n/2));
   /* primero la palabra principal; las parecidas, solo si faltan. De reserva, las fotos CC0 de Pixabay y Pexels que hay en Commons y, al final, Openverse */
-  const F0=[],ids=new Set();let bad=0,good=0;const add=async p=>{try{for(const x of await p())if(!ids.has(x.id)){ids.add(x.id);F0.push(x)}good++}catch(e){console.warn("b-roll",e);bad++}};
+  const F0=[],ids=new Set();let bad=0,g=0;const add=async p=>{g++;try{for(const x of await p()){const k=x.name?x.name+x.w+x.h:x.id; /* la misma foto a veces está subida dos veces */if(!ids.has(k)&&(x.hit||g===1)){ids.add(k);F0.push({...x,g})}}}catch(e){console.warn("b-roll",e);bad++}};
   for(const e of E.slice(0,4)){if(F0.filter(p=>p.hit).length>=8)break;await add(()=>brPhotos(e,n))}
   if(F0.length<6)await add(()=>brPhotos(E[0],n,"pixabay"));
   if(F0.length<6)await add(()=>brPhotos(E[0],n,"pexels"));
   if(F0.length<4)await add(()=>brMore(E));
-  let F=[...F0.filter(p=>p.hit),...F0.filter(p=>!p.hit)];
+  /* lo que lleva la palabra en el título; lo demás, solo si hay poco */
+  const tit=F0.filter(p=>p.hit),shape=p=>p.w&&(p.h>p.w)===tall?0:1;let F=[...tit.sort((a,b)=>a.g-b.g||shape(a)-shape(b)),...(tit.length<8?F0.filter(p=>!p.hit).slice(0,6):[])];
   if(bad&&!F.length&&!V.length)throw{x2:"No se ha podido buscar ahora. Comprueba la conexión y prueba otra vez en un minuto."};
-  const ok=p=>p.w&&p.hit&&(p.h>p.w)===tall;F=[...F.filter(ok),...F.filter(p=>!ok(p))];
   return[...V,...F].slice(0,n);
 }
 /* lo que se escribe en el buscador */
 async function brSearch(q,n){
   const C=brTopics(q);if(C.length)return brGet([...new Set(C.length>1?C.map(c=>c.q[0]):C[0].q)],n);
   const w=brN(q);if(!w)return[];
-  if(BRE.has(w)||BRV.some(v=>v.tags.includes(w)))return brGet(BRE.has(w)?[w,...BRD[BRE.get(w)].q.filter(e=>e!==w)]:[w],n);
+  if(BRE.has(w)||BRCLIPS.some(v=>v.tags.includes(w)))return brGet(BRE.has(w)?[w,...BRTEMAS[BRE.get(w)].q.filter(e=>e!==w)]:[w],n);
   const E=await brAsk(q.trim());return brGet([...new Set(E.length?E:[w])],n);
 }
 /* la foto se guarda al tamaño que hace falta para que el proyecto no pese */
