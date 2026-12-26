@@ -1,5 +1,5 @@
 /* Fase 2 del editor de The District Studio (se carga después de src/viral.js):
-   B-roll gratis (Pexels / Pixabay), stickers animados (Noto Animated Emoji + lottie-web),
+   B-roll gratis sin clave (de dónde sale: src/broll.js), stickers animados (Noto Animated Emoji + lottie-web),
    voz en off con IA en el navegador (Piper) y traducir subtítulos con la IA de cada persona. */
 
 const X2={q:"",res:[],busy:0,msg:"",tts:null,ttsMsg:"",trMsg:""};
@@ -12,40 +12,46 @@ function x2AddOv(id,at,dur){ /* capa a pantalla completa (cubre el encuadre) */
 }
 
 /* ---------- 1. B-roll ---------- */
-async function x2Search(q,n){
+/* con clave propia (opcional) salen además los de Pexels y Pixabay; si fallan, se sigue sin ellos */
+async function x2Keyed(q,n){
   const pk=x2Get("tds-pexels"),px=x2Get("tds-pixabay"),ori=VE.aspect==="16:9"?"landscape":VE.aspect==="1:1"?"square":"portrait",o=[];
-  if(!pk&&!px)throw{x2:"Pega tu clave gratis de Pexels o Pixabay."};
-  if(pk){const r=await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=${n||12}&size=medium`,{headers:{Authorization:pk}});
-    if(r.status===401||r.status===403)throw{x2:"La clave de Pexels no es válida."};if(!r.ok)throw{x2:"Pexels no respondió ("+r.status+")."};
-    const j=await r.json();for(const v of j.videos||[]){const F=(v.video_files||[]).filter(f=>/mp4/.test(f.file_type||"")&&f.width).sort((a,b)=>Math.abs(Math.min(a.width,a.height)-1080)-Math.abs(Math.min(b.width,b.height)-1080));if(F[0])o.push({id:"pe"+v.id,img:v.image,url:F[0].link,dur:v.duration,by:"Pexels · "+(v.user?.name||""),page:v.url})}}
-  if(px&&o.length<(n||12)){const r=await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(px)}&q=${encodeURIComponent(q)}&per_page=${Math.max(3,n||12)}&safesearch=true`);
-    if(r.status===400||r.status===401)throw{x2:"La clave de Pixabay no es válida."};if(r.ok){const j=await r.json();for(const h of j.hits||[]){const v=h.videos?.medium||h.videos?.small;if(v?.url)o.push({id:"pb"+h.id,img:v.thumbnail||`https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg`,url:v.url,dur:h.duration,by:"Pixabay · "+(h.user||""),page:h.pageURL})}}}
+  if(pk)try{const j=await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=${n}&size=medium`,{headers:{Authorization:pk}}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+    for(const v of j.videos||[]){const F=(v.video_files||[]).filter(f=>/mp4/.test(f.file_type||"")&&f.width).sort((a,b)=>Math.abs(Math.min(a.width,a.height)-1080)-Math.abs(Math.min(b.width,b.height)-1080));if(F[0])o.push({id:"pe"+v.id,vid:1,hit:true,img:v.image,url:F[0].link,dur:v.duration,by:"Pexels",page:v.url})}}catch(e){console.warn("pexels",e)}
+  if(px&&o.length<n)try{const j=await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(px)}&q=${encodeURIComponent(q)}&per_page=${Math.max(3,n)}&safesearch=true`).then(r=>{if(!r.ok)throw r.status;return r.json()});
+    for(const h of j.hits||[]){const v=h.videos?.medium||h.videos?.small;if(v?.url)o.push({id:"pb"+h.id,vid:1,hit:true,img:v.thumbnail||`https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg`,url:v.url,dur:h.duration,by:"Pixabay",page:h.pageURL})}}catch(e){console.warn("pixabay",e)}
   return o;
 }
-async function x2Fetch(v){
-  const r=await fetch(v.url);if(!r.ok)throw 0;const b=await r.blob();return new File([b],`broll-${v.id}.mp4`,{type:b.type||"video/mp4"});
+/* q: lo que se escribe, o un tema de la lista de broll.js (E) */
+async function x2Search(q,n,E){
+  const K=x2Get("tds-pexels")||x2Get("tds-pixabay")?await x2Keyed(E?E[0]:q,n):[];
+  try{return[...K,...await(E?brGet(E,n):brSearch(q,n))]}catch(e){if(K.length)return K;throw e}
 }
-async function x2Use(v,at,dur){
-  const f=await x2Fetch(v).catch(()=>null);
-  if(!f){toast("No se pudo descargar este clip desde la app. Te abro su página para descargarlo y lo sueltas encima del vídeo.");window.open(v.page||v.url,"_blank","noopener");return null}
-  const id=await veAddSrc(f,"v","B-roll "+v.by);if(!id)return null;return x2AddOv(id,at??VE.t,dur||Math.min(4,VE.src[id].dur));
+async function x2Fetch(v){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),90000);
+  try{const r=await fetch(v.url,{signal:ac.signal});if(!r.ok)throw 0;let b=await r.blob();if(!v.vid)b=await brShrink(b);
+    const mp4=/mp4/.test(b.type)||/\.mp4/.test(v.url);return new File([b],`broll-${v.id}.${!v.vid?"jpg":mp4?"mp4":"webm"}`,{type:!v.vid?"image/jpeg":b.type||(mp4?"video/mp4":"video/webm")})}finally{clearTimeout(t)}
+}
+async function x2Use(v,at,dur){ /* null si no se puede bajar o este navegador no lo abre */
+  const f=await x2Fetch(v).catch(()=>null);if(!f)return null;
+  const id=await veAddSrc(f,v.vid?"v":"i","B-roll "+(X2.on||X2.q||"").slice(0,30));if(!id)return null;
+  const o=x2AddOv(id,at??VE.t,dur||(v.vid?Math.min(4,VE.src[id].dur):3));if(!v.vid)brMove(o);return o;
 }
 function x2RenderBroll(){
   let b=veEl("x2-broll");if(!b){const m=document.querySelector('#veRoot [data-pane="media"]');if(!m)return;b=document.createElement("div");b.id="x2-broll";b.style.margin="12px 0";const med=veEl("ve-med");med?m.insertBefore(b,med):m.append(b)}
-  const pk=x2Get("tds-pexels"),px=x2Get("tds-pixabay"),has=pk||px;
-  b.innerHTML=`<h3>B-roll gratis</h3><p class="note" style="margin:0 0 8px">Vídeos libres de derechos de Pexels y Pixabay. Se ponen como capa encima de tu vídeo donde está el cursor.</p>
-  ${has?`<div class="row"><input id="x2-q" placeholder="${esc(i18Str("ej: café, oficina, ciudad de noche"))}" value="${esc(X2.q)}" style="flex:1 1 160px;min-width:0"><button class="btn sm pri" data-a="ve" data-k="x2Find">Buscar</button></div>
-  <div class="row" style="margin-top:6px"><button class="btn sm ai" data-a="ve" data-k="x2Auto" ${VE.clips.length?"":"disabled"}>✨ B-roll automático</button><span class="note" style="flex:1 1 150px;min-width:0">${i18Str("Elige momentos de lo que se dice y pone un clip en cada uno.")}</span></div>
+  const pk=x2Get("tds-pexels"),px=x2Get("tds-pixabay"),open=b.querySelector("details")?.open;
+  b.innerHTML=`<h3>B-roll gratis</h3><p class="note" style="margin:0 0 8px">${i18Str("Vídeos y fotos con movimiento, libres de derechos y sin clave. Se ponen encima de tu vídeo, donde está el cursor.")}</p>
+  <div class="row"><input id="x2-q" aria-label="${esc(i18Str("Qué quieres que se vea"))}" placeholder="${esc(i18Str("ej: café, oficina, peluquería"))}" value="${esc(X2.q)}" style="flex:1 1 160px;min-width:0"><button class="btn sm pri" data-a="ve" data-k="x2Find">Buscar</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn sm ai" data-a="ve" data-k="x2Auto" ${VE.clips.length?"":"disabled"}>✨ B-roll automático</button><span class="note" style="flex:1 1 150px;min-width:0">${i18Str("Elige momentos de lo que se dice y pone algo que encaje en cada uno.")}</span></div>
   <p class="note" id="x2-msg" role="status" style="margin:6px 0">${esc(X2.msg)}</p>
-  <div class="x2-grid">${X2.res.map((v,i)=>`<button class="x2-it" data-a="ve" data-k="x2Pick" data-i="${i}" aria-label="${esc(i18Str("Añadir este clip"))}"><img src="${esc(v.img)}" alt="" loading="lazy"><span data-noi18n>${esc(v.by)} · ${Math.round(v.dur)} s</span></button>`).join("")}</div>`:""}
-  <details class="vz-more"><summary>${i18Str(has?"Claves (gratis)":"Activar vídeos gratis (pide una clave)")}</summary>
+  <div class="x2-grid">${X2.res.map((v,i)=>`<button class="x2-it" data-a="ve" data-k="x2Pick" data-i="${i}" aria-label="${esc(i18Str(v.vid?"Añadir este vídeo":"Añadir esta foto"))}"><img src="${esc(v.img)}" alt="" loading="lazy"><span data-noi18n>${v.vid?"▶ ":""}${esc(i18Str(v.by))}${v.dur?` · ${Math.round(v.dur)} s`:""}</span></button>`).join("")}</div>
+  ${X2.res.length?`<p class="note" style="margin:6px 0 0">${i18Str("Uso comercial permitido, sin citar al autor. Para anuncios, evita las que muestren marcas o caras reconocibles.")}</p>`:""}
+  <details class="vz-more"${open?" open":""}><summary>${i18Str("Más vídeos con tu clave (opcional)")}</summary><p class="note" style="margin:0 0 8px">${i18Str("No hace falta. Si algún día tienes una clave de Pexels o Pixabay, sus vídeos salen también aquí.")}</p>
   <label class="vf"><span>Clave de Pexels · <a href="https://www.pexels.com/api/new/" target="_blank" rel="noopener">${i18Str("conseguirla gratis")}</a></span><input id="x2-pk" type="password" value="${esc(pk)}" autocomplete="off"></label>
   <label class="vf"><span>Clave de Pixabay · <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">${i18Str("conseguirla gratis")}</a></span><input id="x2-px" type="password" value="${esc(px)}" autocomplete="off"></label>
   <div class="row"><button class="btn sm" data-a="ve" data-k="x2Keys">Guardar claves</button></div><p class="note" style="margin:6px 0 0">${i18Str("Se guardan solo en este navegador.")}</p></details>`;
   const q=veEl("x2-q");if(q){q.addEventListener("input",()=>{X2.q=q.value});q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();veAct("x2Find")}})}
 }
 const x2Say=m=>{X2.msg=m;const e=veEl("x2-msg");if(e)e.textContent=m};
-const X2STOP=new Set("a al algo como con de del el ella ellos en es esa ese eso esta este esto ha hay la las le lo los me mi muy más no nos o para pero por que qué se si sí sin sobre su sus te tu tú un una uno y ya yo i amb els per però the and of to in is it you that this for on with are be was i'm".split(" "));
 async function x2Auto(){
   if(X2.busy)return;X2.busy=1;const snap=veStr();let n=0;
   try{
@@ -53,12 +59,18 @@ async function x2Auto(){
     const L=VE.subs?vzList().map(x=>({t:x.t,txt:vzTxt(x.g)})):[];const T=veTotal();let M=[];
     if(L.length){let last=-9;for(const x of L){if(x.t-last>=4.5&&x.t>1.5&&x.t<T-2){M.push(x);last=x.t}}}else for(let t=3;t<T-2;t+=5)M.push({t,txt:""});
     M=M.slice(0,6);if(!M.length){x2Say(i18Str("El vídeo es demasiado corto para poner B-roll."));return}
-    x2Say(i18Str("Eligiendo qué buscar…"));let Q=null;
-    try{const c=typeof aiCfg==="function"?aiCfg():{};if(c.prov&&c.key&&M.some(m=>m.txt)){const r=await sample.json(`Para cada frase de un reel, da 1 búsqueda corta en inglés (2-3 palabras, cosas que se puedan filmar) para encontrar B-roll en Pexels. Frases: ${JSON.stringify(M.map(m=>m.txt))}. Devuelve JSON {"q":["..."]} con el mismo número de elementos.`);if(Array.isArray(r?.q)&&r.q.length===M.length)Q=r.q.map(String)}}catch(e){}
-    if(!Q)Q=M.map(m=>{const w=String(m.txt||"").toLowerCase().replace(/[^\p{L}\s]/gu," ").split(/\s+/).filter(w=>w.length>3&&!X2STOP.has(w)).sort((a,b)=>b.length-a.length);return w[0]||X2.q||"business"});
-    for(let i=0;i<M.length;i++){x2Say(`${i18Str("Buscando")} «${Q[i]}» (${i+1}/${M.length})…`);const R=await x2Search(Q[i],3).catch(e=>{if(e?.x2)throw e;return[]});if(!R[0])continue;const o=await x2Use(R[0],M[i].t,2.5);if(o)n++}
+    /* de cada frase, algo que se pueda ver; si no dice nada concreto, el tema del buscador o el primero que salga en el vídeo */
+    x2Say(i18Str("Eligiendo qué buscar…"));const all=L.map(x=>x.txt).join(" "),W=(X2.q||"").trim(),base=brTopics(W)[0]||(W?null:brTopics(all+" "+rcIdea())[0]);
+    const Q=M.map(m=>{const T=brTopics(m.txt);return T.length?{E:T[0].q}:base?{E:base.q}:W?{w:W}:null});
+    if(!Q.some(Boolean)){x2Say(i18Str("No sé de qué va el vídeo. Escribe arriba el tema (por ejemplo, café) y vuelve a pulsar."));return}
+    const seen=new Set(),got={};let ask=0,bad=null;
+    for(let i=0;i<M.length;i++){const q=Q[i];if(!q)continue;const k=q.w||q.E[0];x2Say(`${i18Str("Buscando b-roll")} (${i+1}/${M.length})…`);ask++;
+      if(!got[k])got[k]=await x2Search(q.w||k,14,q.E).catch(e=>{bad=e;return[]});
+      const R=got[k].filter(v=>!seen.has(v.id)).sort((a,b)=>!!b.hit-!!a.hit);
+      for(const v of R.slice(0,3)){seen.add(v.id);X2.on=k;const o=await x2Use(v,M[i].t,2.5);if(o){n++;break}}}
+    X2.on="";if(ask&&!n&&bad)throw bad;
     if(n){vePush(snap);VE.sel=null;veRenderAll();veSeek(M[0].t+.3)}
-    x2Say(n?`${n} ${i18Str("clips de B-roll añadidos. Muévelos o bórralos en la línea de tiempo.")}`:i18Str("No se encontró B-roll para este vídeo."));
+    x2Say(n?`${n} ${i18Str(n===1?"plano de b-roll añadido. Muévelo o bórralo en la línea de tiempo.":"planos de b-roll añadidos. Muévelos o bórralos en la línea de tiempo.")}`:i18Str("No se encontró B-roll para este vídeo."));
   }catch(e){x2Say(i18Str(e?.x2||"No se pudo buscar B-roll."))}
   finally{X2.busy=0}
 }
@@ -146,8 +158,8 @@ veAct=function(k,el){
   if(!/^x2/.test(k||""))return veAct2(k,el);const i=el?.dataset?.i;
   switch(k){
     case "x2Keys":x2Set("tds-pexels",(veEl("x2-pk")?.value||"").trim());x2Set("tds-pixabay",(veEl("x2-px")?.value||"").trim());toast("Claves guardadas.");x2RenderBroll();return;
-    case "x2Find":{const q=(veEl("x2-q")?.value||X2.q).trim();if(!q)return;X2.q=q;x2Say(i18Str("Buscando…"));x2Search(q,12).then(r=>{X2.res=r;X2.msg=r.length?"":i18Str("Sin resultados. Prueba con otra palabra, mejor en inglés.");x2RenderBroll()}).catch(e=>x2Say(i18Str(e?.x2||"No se pudo buscar.")));return}
-    case "x2Pick":{const v=X2.res[Number(i)];if(!v)return;x2Say(i18Str("Descargando el clip…"));const snap=veStr();x2Use(v).then(o=>{if(!o){x2Say("");return}VE.sel={type:"ov",id:o.id};vePush(snap);veRenderAll();veSeek(VE.t);x2Say(i18Str("Añadido como capa donde está el cursor."))});return}
+    case "x2Find":{const q=(veEl("x2-q")?.value||X2.q).trim();if(!q)return;X2.q=q;x2Say(i18Str("Buscando…"));x2Search(q,12).then(r=>{X2.res=r;X2.msg=r.length?"":i18Str("Sin resultados. Prueba con otra palabra más general.");x2RenderBroll()}).catch(e=>x2Say(i18Str(e?.x2||"No se pudo buscar.")));return}
+    case "x2Pick":{const v=X2.res[Number(i)];if(!v||X2.busy)return;X2.busy=1;x2Say(i18Str("Descargando…"));const snap=veStr();x2Use(v).then(o=>{if(!o){x2Say(i18Str("Este no se ha podido poner. Prueba con otro."));return}VE.sel={type:"ov",id:o.id};vePush(snap);veRenderAll();veSeek(VE.t);x2Say(i18Str("Añadido como capa donde está el cursor."))}).catch(e=>{console.warn("b-roll",e);x2Say(i18Str("Este no se ha podido poner. Prueba con otro."))}).finally(()=>{X2.busy=0});return}
     case "x2Auto":x2Auto();return;
     case "x2Stk":x2Sticker(i,el.dataset.e||"");return;
     case "x2Voice":x2Voice();return;
@@ -158,4 +170,4 @@ veAct=function(k,el){
 const veTab2=veTab;
 veTab=function(k){veTab2(k);if(k==="media")x2RenderBroll()};
 
-for(const [k,v] of Object.entries({"B-roll gratis":"Free B-roll","B-roll automático":"Auto B-roll","Buscar":"Search","Guardar claves":"Save keys","Animados":"Animated","Voz en off con IA":"AI voice-over","Crear voz":"Create voice","Texto":"Text","Voz":"Voice","Traducir":"Translate","Traducir subtítulos":"Translate subtitles","Claves (gratis)":"Keys (free)","conseguirla gratis":"get it free"}))if(!I18N[k])I18N[k]=[k,v];
+for(const [k,v] of Object.entries({"B-roll gratis":"Free B-roll","B-roll automático":"Auto B-roll","Buscar":"Search","Guardar claves":"Save keys","Animados":"Animated","Voz en off con IA":"AI voice-over","Crear voz":"Create voice","Texto":"Text","Voz":"Voice","Traducir":"Translate","Traducir subtítulos":"Translate subtitles","Más vídeos con tu clave (opcional)":"More videos with your key (optional)","conseguirla gratis":"get it free"}))if(!I18N[k])I18N[k]=[k,v];
