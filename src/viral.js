@@ -74,6 +74,7 @@ vzDraw=function(ctx,cw,ch,loc){
     else if(st==="grad"){fill="g";stroke="rgba(0,0,0,.6)";lw=fs*.14;if(!act&&!isK){fill=null;col="#FFFFFF"}}
     else if(st==="pill"){stroke="";if(act){box=C.p;col=veInk(C.p)}else{col="#FFFFFF";glow="rgba(0,0,0,.7)"}}
     if(isK&&st!=="hormozi"&&st!=="one"&&st!=="grad"&&!act&&st!=="neon"&&st!=="karaoke"&&st!=="minimal"&&st!=="hollow")col=C.a;
+    if(u.col&&st!=="box"&&!box&&col){col=act&&col!=="#FFFFFF"&&st!=="karaoke"?(u.col==="#FFFFFF"?col:"#FFFFFF"):u.col;fill=null;if(hexLum(col)<.18&&stroke)stroke="rgba(255,255,255,.9)"}
     if(pop&&act){const p=Math.min(1,dt/.22);s=dt<.22?.82+.18*vxBack(p)+.08*(1-p):1}
     if(st==="one"&&pop){const p=Math.min(1,dt/.18);s=dt<.18?.6+.4*vxBack(p):1}
     const cx=px+W[i]/2,cy=by-fs*.35;ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-cx,-cy);

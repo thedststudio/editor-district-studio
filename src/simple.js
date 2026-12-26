@@ -72,6 +72,7 @@ function sxNav(){
   if(n&&n._h!==h){const f=n.contains(document.activeElement)?document.activeElement.dataset.i:"";n.innerHTML=h;n._h=h;if(f)n.querySelector(`[data-i="${f}"]`)?.focus()}
   const p=veEl("sx-ph");if(!p)return;const S=g?.[2]||[];
   p.innerHTML=`<div class="sx-pt"><h2>${g?g[1]:SXT[VE.tab]||""}</h2><button class="sx-ib sx-x" data-a="ve" data-k="sxClose" aria-label="Listo">${sxI("ok")}</button></div>${S.length>1?`<div class="sx-seg">${S.map(([k,l])=>`<button class="${k===VE.tab?"on":""}" aria-pressed="${k===VE.tab}" data-a="ve" data-k="tab" data-i="${k}">${l}</button>`).join("")}</div>`:""}`;
+  const w=p.querySelector(".sx-seg"),on=w?.querySelector(".on");if(on)w.scrollLeft=on.offsetLeft-(w.clientWidth-on.offsetWidth)/2;
 }
 /* barra con lo que se puede hacer con lo que has tocado */
 function sxCtx(){
@@ -84,7 +85,7 @@ function sxCtx(){
 function sxHome(){
   const L=veSrcs(),t=veEl("sx-th"),d=veEl("ve-drop");if(!t||!d)return;d.hidden=L.length>0;t.hidden=!L.length;
   t.innerHTML=L.map(id=>{const s=VE.src[id],th=veThumb(s);return`<span class="sx-cl" title="${esc(s.name)}">${th?`<img src="${th}" alt="${esc(s.name)}" data-noi18n>`:""}${s.kind==="i"?"":`<i data-noi18n>${fmtT(s.dur).replace(/\.\d$/,"")}</i>`}<button data-a="ve" data-k="srcDel" data-id="${esc(id)}" aria-label="Quitar">✕</button></span>`}).join("")+`<button class="sx-add" data-a="ve" data-k="import" aria-label="Añadir vídeos o fotos">${sxI("plus")}</button>`;
-  veEl("sx-new").hidden=!(L.length||VE.texts.length||VE.aud.length||VE.ref?.c);
+  veEl("sx-new").hidden=!(L.length||VE.texts.length||VE.aud.length||VE.ref);
 }
 
 /* iconos de línea en vez de símbolos y emojis: el editor pinta «▶» y varios botones empiezan por un emoji */
