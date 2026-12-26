@@ -166,7 +166,9 @@ async function iaMake(o={}){ /* devuelve true si ha montado. Si hay vídeo de re
     if(st.noTr)VE.clips.forEach(c=>{c.trans="none";delete c.td;delete c.dxtr});if(st.noSfx)VE.aud=VE.aud.filter(a=>!a.vxa);
     if(st.noLogo)VE.logoOn=false;else if(st.logo){if(veBrand().logo||veBrand().logoDark)VE.logoOn=true;else no.push(i18Str("Tu marca aún no tiene logo: súbelo en «Mis marcas»."))}
     if(st.see)no.push(`${i18Str("No sé reconocer qué pasa en la imagen")} («${st.see.slice(0,70)}»). ${i18Str("He elegido los planos más nítidos, con mejor luz y más movimiento: borra los que no quieras.")}`);
-    if(/\b(musica|cancion)\b/.test(id.how)&&!/\b(sin|nada de) musica/.test(id.how)&&!VE.aud.some(a=>a.kind==="music"))no.push(i18Str("La música la pones tú en Sonido: la app no trae canciones."));
+    if(/\b(musica|cancion)\b/.test(id.how)&&!/\b(sin|nada de) musica/.test(id.how)&&!VE.aud.some(a=>a.kind==="music")){
+      const m=muPick(id.how.match(/\b(?:musica|cancion)\b[^,.;]*/)?.[0]||"")||muPick(id.how)||muPick("alegre");
+      try{await muAdd(m);did.push(`${i18Str("música")} «${m.t}»`)}catch(e){console.warn("música",e);no.push(i18Str("No se ha podido cargar la música: elígela en Sonido."))}}
     ok=true;
   }catch(e){if(!e?.ia)console.warn("montar",e);IA.msg=i18Str(e?.ia||"No se ha podido terminar. No se ha cambiado nada.")}
   VE.hist=h0;back();
@@ -318,7 +320,8 @@ const IAR=[
     const y=IAV.top.test(n)?znOn()?17:14:IAV.bot.test(n)?znOn()?66:82:IAV.mid.test(n)?50:null;if(y!=null){L.forEach(t=>{t.y=y});o.push("textos recolocados")}
     if(/\b(mas tiempo|duren mas|mas rato)\b/.test(n)){L.forEach(t=>{t.dur=r2(Math.min(veTotal()-t.start,t.dur*1.5))});o.push("los textos duran más")}return o.join(", ")}],
   /* sonido */
-  [/\b(musica|cancion|melodia|music|song)\b/,q=>{if(/\bal? (ritmo|golpe|compas)/.test(q.n))return"";const M=iaMus();if(!M.length)return q.off?"!no había música":"!"+IANOM;if(IAV.more.test(q.n)){M.forEach(a=>{a.vol=r2(Math.min(2,a.vol*1.5))});return"música más alta"}if(IAV.less.test(q.n)){M.forEach(a=>{a.vol=r2(a.vol*.6)});return"música más baja"}
+  [/\b(musica|cancion|melodia|music|song)\b/,q=>{if(/\bal? (ritmo|golpe|compas)/.test(q.n))return"";const M=iaMus();const nw=!q.off&&(/\b(pon\w*|anad\w+|mete\w*|quiero|cambi\w+|otra|busca\w*|elige\w*|add|change)\b/.test(q.n)&&!IAV.more.test(q.n)&&!IAV.less.test(q.n)&&!/\d ?(%|por ciento)/.test(q.n)),mp=nw?muPick(q.n)||muPick(MUC[muGet(M.find(a=>a.mus)?.mus)?.c]||"alegre"):null;if(mp){q.X.push(async()=>{try{await muAdd(mp);return`música puesta: «${mp.t}» (${MUC[mp.c].toLowerCase()})`}catch(e){return"!no se ha podido cargar la música: comprueba la conexión"}});return" "}
+    if(!M.length)return q.off?"!no había música":"!"+IANOM;if(IAV.more.test(q.n)){M.forEach(a=>{a.vol=r2(Math.min(2,a.vol*1.5))});return"música más alta"}if(IAV.less.test(q.n)){M.forEach(a=>{a.vol=r2(a.vol*.6)});return"música más baja"}
     const p=q.n.match(/(\d+) ?(%|por ciento)/);if(p){M.forEach(a=>{a.vol=clamp(p[1]/100,0,2)});return`música al ${p[1]} %`}if(q.off){VE.aud=VE.aud.filter(a=>a.kind!=="music");return"música quitada"}return""}],
   [/\b(efectos? de sonido|efectos? sonoros?|sonidos|whoosh|sfx)\b/,q=>{if(q.off){const n=VE.aud.filter(a=>a.kind==="sfx").length;VE.aud=VE.aud.filter(a=>a.kind!=="sfx");return n?`${n} efectos de sonido quitados`:"!no había efectos de sonido"}q.X.push(async()=>`${await vxSfxAuto()} efectos de sonido puestos`);return" "}],
   [/\b(voz|volumen|sonido original|sonido|audio|silencia\w*|mute|se oy?e)\b/,q=>{if(/\b(music|efecto)/.test(q.n))return"";const C=iaScope(q.n);if(IAV.more.test(q.n)){if(C.length&&C.every(c=>c.vol>=2))return"!la voz ya está al máximo: baja la música";C.forEach(c=>{c.vol=r2(Math.min(2,(c.vol||.7)*1.4))});return"voz más alta"}if(IAV.less.test(q.n)){C.forEach(c=>{c.vol=r2(c.vol*.65)});return"voz más baja"}if(q.off||/\b(silencia|mute)/.test(q.n)){C.forEach(c=>{c.vol=0});return"sonido de los clips quitado"}return""}],
