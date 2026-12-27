@@ -12,6 +12,7 @@ Editor de vídeo para reels, stories y vídeos de clientes. Es una app web insta
 - Galería de música (Sonido → Música): 86 canciones de dominio público (CC0) para escuchar, elegir el trozo y añadir al vídeo.
 - Varios reels de un vídeo largo (Mágico → Varios reels): escucha una entrevista o un pódcast de hasta 2 horas, propone los mejores trozos con una nota y prepara y exporta los elegidos (`src/reels.js`).
 - Voz limpia (Sonido → Voz limpia): quita el ruido de fondo de los clips donde alguien habla, iguala el volumen entre ellos y exporta a unos -14 LUFS. Todo en el navegador, con RNNoise (`src/sonido.js`, `src/rnnoise.js`).
+- Rótulos y gráficas (Texto → Rótulos y gráficas): nombres y cargos, titulares, gráficas con tus datos y mapas del mundo y de España, todos animados (`src/graficos.js`, `vendor/mapas/`).
 - Exportación MP4 hasta 4K.
 - Pestaña «✦ Efectos»: 61 animaciones que se añaden con un clic o escribiendo «/efectos órbita» (órbita, glass, letras detrás, blanco y negro, clones, ojo de pez, golden hour, quitar personas…). Valen para vídeos y fotos (con «Guardar como foto»). No necesitan clave de IA ni envían nada fuera.
 - Pestaña «🔥 Viral»: modo viral en un clic, revisión de viralidad (0-100), ganchos (plantillas y con IA), zoom automático, quitar muletillas y sonidos automáticos.
