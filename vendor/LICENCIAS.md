@@ -21,3 +21,10 @@ Fase 2:
 Efectos (`src/efectos.js`), se descargan solo al usarlos:
 - Recorte preciso de personas en fotos y en «Quitar personas»: selfie multiclass de MediaPipe (Google, Apache-2.0).
 - Relleno del fondo en «Quitar personas»: LaMa (Apache-2.0), versión reducida `huggingface.co/othytenk/lama-int4-int8`, con ONNX Runtime Web 1.31.1 (MIT) desde cdn.jsdelivr.net.
+
+Mapas (`vendor/mapas/mapas.json`, preparado con `tools/mapas.js`):
+- Países: Natural Earth, dominio público, a través de [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (ISC).
+- Provincias y comunidades de España: obra derivada de datos del Instituto Geográfico Nacional (CC BY 4.0 ign.es), a través de [es-atlas](https://github.com/martgnz/es-atlas) 0.6.0 (MIT). Canarias está acercada a la península.
+- Ciudades: [GeoNames](https://www.geonames.org) (CC BY 4.0), a través de all-the-cities 3.1.0 (MIT). Selección y coordenadas redondeadas.
+
+Las ideas de los rótulos, las gráficas y los mapas vienen de los bloques de HyperFrames (Apache-2.0), iart-ai/motion-skills (MIT) y Barty-Bart/motion-graphics (MIT); el código está escrito desde cero en `src/graficos.js`.
