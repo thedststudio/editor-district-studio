@@ -7,6 +7,7 @@ Se sirven desde la propia app para no depender de un CDN. Todas permiten uso com
 | [mediabunny](https://github.com/Vanilagy/mediabunny) | 1.65.2 | MPL-2.0 (sin cambios) | Exportar MP4 |
 | [lottie-web](https://github.com/airbnb/lottie-web) (lottie_canvas) | 5.13.0 | MIT | Stickers animados |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | 0.10.35 | Apache-2.0 | Quitar el fondo a una persona |
+| [RNNoise](https://github.com/xiph/rnnoise), compilado por [shiguredo/rnnoise-wasm](https://github.com/shiguredo/rnnoise-wasm) (`rnnoise.wasm`, sin cambios) | 2022.2.0 | BSD-3-Clause / Apache-2.0 | Quitar el ruido de fondo de la voz |
 
 Los modelos se descargan la primera vez desde Hugging Face (Whisper, `onnx-community/whisper-*_timestamped`, MIT) y Google (selfie segmenter, Apache-2.0), y quedan guardados en el navegador.
 
