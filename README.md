@@ -10,6 +10,7 @@ Editor de vídeo para reels, stories y vídeos de clientes. Es una app web insta
 - IA sin clave y dentro del navegador (`src/ia.js`): montar el vídeo, proponer 3 ideas, ganchos, textos, pedir cambios con palabras normales, copiar el estilo de otro vídeo, guion y traducir subtítulos. Quien quiera puede poner su clave de Gemini o Claude en Ajustes.
 - Marcas de cada cliente (colores, tipografía, logo y reglas de vídeo), importables desde la copia de seguridad del CRM.
 - Galería de música (Sonido → Música): 86 canciones de dominio público (CC0) para escuchar, elegir el trozo y añadir al vídeo.
+- Varios reels de un vídeo largo (Mágico → Varios reels): escucha una entrevista o un pódcast de hasta 2 horas, propone los mejores trozos con una nota y prepara y exporta los elegidos (`src/reels.js`).
 - Exportación MP4 hasta 4K.
 - Pestaña «✦ Efectos»: 61 animaciones que se añaden con un clic o escribiendo «/efectos órbita» (órbita, glass, letras detrás, blanco y negro, clones, ojo de pez, golden hour, quitar personas…). Valen para vídeos y fotos (con «Guardar como foto»). No necesitan clave de IA ni envían nada fuera.
 - Pestaña «🔥 Viral»: modo viral en un clic, revisión de viralidad (0-100), ganchos (plantillas y con IA), zoom automático, quitar muletillas y sonidos automáticos.

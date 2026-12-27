@@ -9,30 +9,40 @@ const dxSay=m=>{DX.msg=m;["dx-msg","vx-msg"].forEach(i=>{const e=veEl(i);if(e)e.
 
 /* ---------- archivos grandes: el sonido se lee por partes ----------
    Un vídeo en bruto del móvil pasa enseguida de 300 MB; antes se quedaba sin subtítulos ni silencios. */
-const DXMAX=2700; /* 45 minutos */
+const DXMAX=matchMedia("(pointer:coarse)").matches?2700:7200; /* 45 minutos en el móvil, 2 horas en el ordenador */
+const dxMaxTx=()=>DXMAX>2700?"Ese archivo dura más de 2 horas. Divídelo antes en partes más cortas.":"Ese archivo dura más de 45 minutos. Hazlo en un ordenador o divídelo en partes más cortas.";
 async function dxPcm(id){
   const s=VE.src[id];if(s.pcmP)return s.pcmP;
   return s.pcmP=(async()=>{
     if(s.dur>DXMAX)return null;const m=await veOpen(id);if(!m?.a)return null;
-    const R=16000,o=new Float32Array(Math.ceil(s.dur*R)+R),sink=new m.M.AudioBufferSink(m.a);let end=0;
+    /* en 16 bits: ocupa la mitad de memoria. slice() da el sonido como lo espera el modelo de voz */
+    const R=16000,o=new Int16Array(Math.ceil(s.dur*R)+R),sink=new m.M.AudioBufferSink(m.a);let end=0;
     for await(const w of sink.buffers()){const b=w.buffer,k=b.sampleRate/R,C=[...Array(b.numberOfChannels)].map((_,c)=>b.getChannelData(c)),at=Math.round(w.timestamp*R),n=Math.floor(b.length/k);
-      for(let i=0;i<n;i++){const p=at+i;if(p<0||p>=o.length)continue;let q=0,z=0;for(let j=Math.floor(i*k),e=Math.min(b.length,Math.max(j+1,Math.floor((i+1)*k)));j<e;j++){for(const d of C)q+=d[j];z+=C.length}o[p]=q/z}
+      for(let i=0;i<n;i++){const p=at+i;if(p<0||p>=o.length)continue;let q=0,z=0;for(let j=Math.floor(i*k),e=Math.min(b.length,Math.max(j+1,Math.floor((i+1)*k)));j<e;j++){for(const d of C)q+=d[j];z+=C.length}o[p]=Math.max(-32767,Math.min(32767,q/z*32767))}
       end=Math.max(end,at+n)}
-    return end?o.subarray(0,Math.min(end,o.length)):null;
+    if(!end)return null;const r=o.subarray(0,Math.min(end,o.length));r.slice=(a,b)=>{const c=r.subarray(a,b),f=new Float32Array(c.length);for(let i=0;i<f.length;i++)f[i]=c[i]/32767;return f};return r;
   })().catch(e=>{console.warn("sonido",e);return null}).finally(()=>{setTimeout(()=>{s.pcmP=null},60000)});
 }
 const dxBig=s=>s.file.size>3e8||s.dur>900;
 const vePeaksDx=vePeaks;
 vePeaks=async function(id){
   const s=VE.src[id];if(!s||s.kind!=="v"||!dxBig(s))return vePeaksDx(id);if(s.pk!==undefined||s.pkB)return;s.pkB=true;let pk=false;
-  const a=await dxPcm(id);if(a){const w=16000/VHZ,n=Math.floor(a.length/w),o=new Float32Array(n);let mx=0;for(let i=0;i<n;i++){let q=0;for(let j=i*w;j<(i+1)*w;j++)q+=a[j]*a[j];o[i]=Math.sqrt(q/w);if(o[i]>mx)mx=o[i]}if(mx>.002)pk={a:o,mx}}
+  const a=await dxPcm(id);if(a){const w=16000/VHZ,n=Math.floor(a.length/w),o=new Float32Array(n);let mx=0;for(let i=0;i<n;i++){let q=0;for(let j=i*w;j<(i+1)*w;j++)q+=a[j]*a[j];o[i]=Math.sqrt(q/w)/32767;if(o[i]>mx)mx=o[i]}if(mx>.002)pk={a:o,mx}}
   s.pk=pk;s.pkB=false;if(VE.src[id]!==s)return;veDuckMap();veRenderSrc();veTLSoon();veRenderAI();
 };
 const vzPcmDx=vzPcm;
 vzPcm=async function(s){
   if(!dxBig(s))return vzPcmDx(s);const id=Object.keys(VE.src).find(i=>VE.src[i]===s);
-  if(s.dur>DXMAX)throw{vz:"Ese archivo dura más de 45 minutos. Divídelo antes en partes más cortas."};
+  if(s.dur>DXMAX)throw{vz:dxMaxTx()};
   const a=id&&await dxPcm(id);if(!a)throw{vz:"Este navegador no puede leer el sonido de un archivo tan grande. Prueba con Chrome en el ordenador, o recorta el vídeo a menos de 300 MB."};return a;
+};
+
+/* el modelo de voz alarga la última palabra hasta el siguiente sonido; al quitar la pausa, esa palabra desaparecía de los subtítulos */
+const vzCleanDx=vzClean;
+vzClean=function(ws,s){
+  const o=vzCleanDx(ws,s);if(s.pk&&s.ldP!==s.pk){s.ldP=s.pk;s.ld=veLoud(s,0,s.dur,.25)}if(!s.ld)return o;
+  for(const x of o){let q=null,m=0;for(const r of s.ld){if(r[1]<=x[1])continue;if(r[0]>=x[2])break;const k=Math.min(r[1],x[2])-Math.max(r[0],x[1]);if(k>m){m=k;q=r}}if(m>.06){x[1]=+Math.max(x[1],q[0]).toFixed(2);x[2]=+Math.min(x[2],q[1]).toFixed(2)}}
+  return o;
 };
 
 /* ---------- palabras ---------- */

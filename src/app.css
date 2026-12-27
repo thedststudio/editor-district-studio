@@ -72,3 +72,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body)}
 .rc-h{display:flex;align-items:center;gap:6px}.rc-h>span{flex:1;min-width:0;font-size:13px;line-height:1.25}.rc-h small{display:block;color:var(--muted);font-size:12px}
 .rc-go{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--sunk);display:grid;gap:8px;font-size:14px;justify-items:start}
 @media (max-width:860px){#rc-idea,.rc-r textarea{font-size:16px}.rc-h .btn{min-height:44px}}
+/* Varios reels de un vídeo largo */
+.rl-l{display:grid;gap:8px;margin:10px 0}.rl-c{border:1px solid var(--line);border-radius:8px;padding:10px}.rl-c.on{border-color:currentColor}
+.rl-h{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.rl-h b{flex:1;min-width:0;font-weight:600;line-height:1.35}.rl-h input{margin:3px 0 0;flex:none}.rl-v{flex:none;font-variant-numeric:tabular-nums;font-weight:700}
+.rl-c .note{margin:4px 0 8px}.rl-c .row{align-items:center}.rl-c .row .note{margin:0}.rl-p{width:100%;max-height:240px;background:#000;border-radius:6px}.rl-x{font-size:13px;line-height:1.45;max-height:130px;overflow:auto;margin:6px 0 10px}.rl-w{margin:6px 0 12px}
+.rl-h input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0}
